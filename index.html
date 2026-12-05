@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Лови Окно</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Oswald:wght@500;600;700&display=swap">
+<style>
+/* Layout: розовый маркетплейс «окон» — одностраничное приложение на hash-маршрутах (главная, каталог, место, записи, избранное, мастерам). Смелость в одном месте: огромный Oswald и розовое пятно в hero; всё остальное тихое. */
+:root{
+  --bg:#fff8fb; --surface:#ffffff; --ink:#19141b; --muted:#6f6570; --line:#f0e5ec; --soft:#ffe1ef; --band:#f7eaf1;
+  --brand:#f22b86; --brand-deep:#c81a69; --brand-text:#c31c68; --on-brand:#ffffff;
+  --lime:#dfff75; --on-lime:#19141b; --ok:#2f6f2f; --ok-bg:#effbd7; --warn:#b3261e;
+  --header-bg:#fff9fcf2; --shadow:#37182b24; --btn-bg:#19141b; --btn-fg:#ffffff;
+  --f-display:'Oswald',Impact,'Arial Narrow',sans-serif; --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#150f16; --surface:#211823; --ink:#f8eef4; --muted:#b9abb7; --line:#362a3b; --soft:#3b1b2c; --band:#1c1420;
+  --brand:#d81b74; --brand-deep:#a3125a; --brand-text:#ff7ab8; --on-brand:#ffffff;
+  --ok:#b6e07a; --ok-bg:#243318; --warn:#ff9a93; --header-bg:#150f16f2; --shadow:#00000066; --btn-bg:#f8eef4; --btn-fg:#19141b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#150f16; --surface:#211823; --ink:#f8eef4; --muted:#b9abb7; --line:#362a3b; --soft:#3b1b2c; --band:#1c1420;
+  --brand:#d81b74; --brand-deep:#a3125a; --brand-text:#ff7ab8; --on-brand:#ffffff;
+  --ok:#b6e07a; --ok-bg:#243318; --warn:#ff9a93; --header-bg:#150f16f2; --shadow:#00000066; --btn-bg:#f8eef4; --btn-fg:#19141b; color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--header-bg);z-index:30}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1160px;margin-left:auto;margin-right:auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--header-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.head{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-weight:800;font-size:24px;letter-spacing:-1px;text-decoration:none;white-space:nowrap}
+.logo b{color:var(--brand-text)}
+nav{display:flex;gap:26px}
+nav a,.subnav a{font-size:13px;font-weight:800;text-decoration:none;color:var(--muted)}
+nav a[aria-current],.subnav a[aria-current]{color:var(--ink);box-shadow:inset 0 -3px var(--brand)}
+.hr{display:flex;align-items:center;gap:8px}
+.ibtn{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:30px;padding:9px 13px;font-size:13px;font-weight:800;text-decoration:none}
+.ibtn:hover{border-color:var(--brand)}
+.ibtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.badge{min-width:19px;height:19px;border-radius:10px;background:var(--brand);color:var(--on-brand);font-size:11px;font-weight:800;display:inline-grid;place-items:center;padding:0 5px}
+.subnav{display:none;gap:20px;overflow-x:auto;padding:0 0 10px}
+.subnav a{white-space:nowrap;padding-bottom:4px}
+
+.btn{display:inline-block;border:0;border-radius:30px;background:var(--btn-bg);color:var(--btn-fg);padding:14px 22px;font-weight:800;font-size:13px;text-decoration:none;transition:.2s;text-align:center}
+.btn:hover{background:var(--brand);color:var(--on-brand);transform:translateY(-2px)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--brand);color:var(--ink);background:var(--surface)}
+.btn.sm{padding:10px 14px;font-size:12px}
+
+/* hero */
+.hero{padding:64px 0 56px}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:25px}
+.hero-grid>*{min-width:0}
+.pill{display:inline-block;background:var(--soft);color:var(--brand-text);padding:9px 14px;border-radius:30px;font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.hero h1{font:700 clamp(62px,8vw,104px)/.91 var(--f-display);text-transform:uppercase;letter-spacing:-2px;margin:24px 0;text-wrap:balance}
+.hero h1 em{display:block;color:var(--brand-text);font-style:normal}
+.lead{max-width:480px;color:var(--muted);font-size:15px}
+.search{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;box-shadow:0 16px 40px var(--shadow)}
+.search .fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.search .fld.wide{grid-column:1/-1}
+.search label,.filt label,.lab{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted)}
+input[type=text],input[type=tel],input[type=number],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px}
+textarea{resize:vertical;min-height:72px}
+.search .btn{grid-column:1/-1}
+.art{height:440px;position:relative;display:grid;place-items:center}
+.blob{width:365px;max-width:90%;aspect-ratio:1;border-radius:47% 53% 43% 57%;background:var(--brand);transform:rotate(-13deg);box-shadow:17px 22px 0 var(--soft)}
+.artword{position:absolute;color:#fff;font:700 72px/.88 var(--f-display);text-align:center;transform:rotate(-8deg);text-shadow:3px 4px 0 var(--brand-deep)}
+.artword small{display:block;font:700 14px var(--f-body);letter-spacing:5px;margin-top:17px}
+.sticker{position:absolute;right:3%;top:4%;width:108px;height:108px;border:3px solid var(--ink);border-radius:50%;background:var(--lime);color:var(--on-lime);display:grid;place-items:center;text-align:center;font-weight:800;font-size:13px;line-height:1.2;transform:rotate(12deg);box-shadow:5px 6px var(--ink)}
+.float{position:absolute;background:var(--surface);border-radius:15px;padding:13px 16px;box-shadow:0 12px 35px var(--shadow);font-size:12px;font-weight:800}
+.f1{left:0;bottom:14%}.f1 b{display:block;color:var(--brand-text);font-size:20px}
+.f2{right:0;bottom:7%;background:var(--btn-bg);color:var(--btn-fg)}
+.ticker{background:var(--btn-bg);color:var(--btn-fg);padding:15px;text-align:center;font:600 18px var(--f-display);letter-spacing:2px;overflow:hidden;white-space:nowrap}
+.ticker span{color:var(--brand);padding:0 18px}
+
+/* sections */
+.section{padding:64px 0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--brand-text);text-transform:uppercase}
+.h2{font:600 46px/1 var(--f-display);text-transform:uppercase;margin:10px 0 24px;text-wrap:balance}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.intro p{max-width:360px;color:var(--muted);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:30px;padding:10px 16px;font-size:12px;font-weight:800}
+.chip[aria-pressed=true],.chip:hover{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.cats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.catbtn{display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:16px;text-align:left;transition:.2s}
+.catbtn:hover{transform:translateY(-4px);border-color:var(--brand)}
+.catbtn .e{font-size:30px;line-height:1}
+.catbtn b{font-size:14px}
+.catbtn small{color:var(--muted);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:.2s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 35px var(--shadow)}
+.photo{height:185px;display:grid;place-items:center;position:relative;flex:none}
+.g-nails{background:linear-gradient(135deg,#f6c8d7,#b48ad1)}
+.g-hair{background:linear-gradient(135deg,#e6bda5,#8e5361)}
+.g-brows{background:linear-gradient(135deg,#ffe1a9,#f58e83)}
+.g-massage{background:linear-gradient(135deg,#bfe3d0,#4f9a8a)}
+.g-face{background:linear-gradient(135deg,#dcd3f7,#8b7fd1)}
+.g-barber{background:linear-gradient(135deg,#d2ccd8,#4a4356)}
+.photo:before{content:'';position:absolute;width:210px;height:210px;border:2px solid #ffffff70;border-radius:50%}
+.emoji{font-size:72px;z-index:1;filter:drop-shadow(0 8px 4px #8c245244);pointer-events:none}
+.cover{position:absolute;inset:0;z-index:2}
+.discount,.time{position:absolute;z-index:3;border-radius:30px;padding:7px 11px;font-size:12px;font-weight:800;pointer-events:none}
+.discount{top:13px;left:13px;background:var(--lime);color:var(--on-lime);border:2px solid #19141b}
+.time{right:12px;bottom:12px;background:#fff;color:#19141b}
+.fav{position:absolute;z-index:4;top:11px;right:11px;width:38px;height:38px;border-radius:50%;border:0;background:#ffffffe6;color:#19141b;display:grid;place-items:center}
+.fav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.fav[aria-pressed=true]{color:#e0176f}.fav[aria-pressed=true] svg{fill:currentColor}
+.body{padding:17px;display:flex;flex-direction:column;flex:1}
+.cat{color:var(--brand-text);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.body h3{font-size:17px;margin:6px 0;line-height:1.3}
+.body h3 a{text-decoration:none}
+.master{font-size:13px;color:var(--muted)}
+.rt{font-weight:800;color:var(--ink)}.rt b{color:#f0a000}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:16px}
+.price small{font-size:12px;color:var(--muted)}
+.price strong{font-size:20px}
+.old{font-size:12px;color:var(--muted);text-decoration:line-through;margin-left:5px}
+.book{border:0;border-radius:30px;background:var(--btn-bg);color:var(--btn-fg);padding:10px 14px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap}
+.book:hover{background:var(--brand);color:var(--on-brand)}
+.empty{grid-column:1/-1;background:var(--surface);border:1px dashed var(--line);border-radius:22px;padding:36px;text-align:center;color:var(--muted)}
+.empty h3{font:600 28px var(--f-display);text-transform:uppercase;color:var(--ink);margin-bottom:8px}
+.empty .btn{margin-top:16px}
+.how{background:var(--band)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.step{background:var(--surface);border-radius:20px;padding:24px}
+.num{font:600 40px var(--f-display);color:var(--brand-text)}
+.step h3{font-size:17px}
+.step p{font-size:13px;color:var(--muted);margin-top:6px}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.masterbox{background:var(--brand);color:var(--on-brand);border-radius:26px;padding:38px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.masterbox h2{font:600 42px/1 var(--f-display);text-transform:uppercase;margin:0 0 10px}
+.masterbox p{font-size:14px;font-weight:600;max-width:520px}
+.masterbox .btn{background:#fff;color:#19141b;white-space:nowrap}
+.masterbox .btn:hover{background:#19141b;color:#fff}
+footer{padding:30px 0 40px;color:var(--muted);font-size:12px}
+.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;align-items:center}
+.foot a{margin-right:14px}
+
+/* catalog */
+.cat-layout{display:grid;grid-template-columns:270px 1fr;gap:24px;align-items:start}
+.cat-layout>*{min-width:0}
+.filt{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(88px + env(safe-area-inset-top,0px))}
+.filt .fg{display:flex;flex-direction:column;gap:5px}
+.chk{display:flex;gap:9px;align-items:center;font-size:13px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--ink)}
+.chk input{width:18px;height:18px;accent-color:var(--brand)}
+input[type=range]{width:100%;accent-color:var(--brand)}
+.resbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;font-weight:700}
+.resbar select{width:auto}
+.cat-layout .cards{grid-template-columns:repeat(2,1fr)}
+
+/* venue */
+.crumb{display:inline-block;font-size:13px;font-weight:800;text-decoration:none;color:var(--muted);margin-bottom:14px}
+.vhero{border-radius:26px;min-height:190px;position:relative;display:flex;align-items:flex-end;padding:26px;color:#fff;overflow:hidden}
+.vhero .em{position:absolute;right:26px;top:14px;font-size:110px;opacity:.9;filter:drop-shadow(0 10px 6px #0003)}
+.vhero h1{font:700 clamp(36px,6vw,58px)/1 var(--f-display);text-transform:uppercase;text-shadow:2px 3px 0 #0003;text-wrap:balance;position:relative}
+.vgrid{display:grid;grid-template-columns:1fr 320px;gap:24px;margin-top:24px;align-items:start}
+.vgrid>*{min-width:0}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px}
+.panel+.panel{margin-top:16px}
+.panel h2{font:600 28px var(--f-display);text-transform:uppercase;margin-bottom:12px}
+.side{position:sticky;top:calc(88px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:12px}
+.side .row{display:flex;justify-content:space-between;gap:12px;font-size:13px;border-top:1px solid var(--line);padding-top:10px}
+.side .row span:first-child{color:var(--muted)}
+.svc{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.svc:first-of-type{border-top:0}
+.svc .sn{flex:1;min-width:0}
+.svc .sn b{display:block}
+.svc .sn small{color:var(--muted);font-size:12px}
+.svc>b{white-space:nowrap}
+.win-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700}
+.win-item:hover{border-color:var(--brand)}
+.win-item em{font-style:normal;background:var(--lime);color:var(--on-lime);border-radius:20px;padding:2px 8px;font-size:12px;font-weight:800;white-space:nowrap}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mcard{display:flex;gap:10px;align-items:center}
+.av{width:46px;height:46px;border-radius:50%;background:var(--soft);color:var(--brand-text);font:600 20px var(--f-display);display:grid;place-items:center;flex:none}
+.mcard small{display:block;color:var(--muted);font-size:12px}
+.rv{border-top:1px solid var(--line);padding:14px 0}
+.rv:first-of-type{border-top:0}
+.rv .t{font-size:14px;margin-top:4px}
+.rv small{color:var(--muted)}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;font-size:26px;line-height:1;color:var(--line);padding:2px}
+.stars button[aria-pressed=true]{color:#f0a000}
+.cart{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -10px 30px var(--shadow);padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.cart .in{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+/* bookings */
+.bk{display:flex;gap:18px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.bk+.bk{margin-top:12px}
+.bk>div{min-width:0}
+.tag{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800;background:var(--ok-bg);color:var(--ok)}
+.tag.off{background:var(--band);color:var(--muted)}
+.bk .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bk h3{font-size:18px;margin:6px 0 2px}
+.bk p{color:var(--muted);font-size:13px}
+.bk p b{color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .fg{display:flex;flex-direction:column;gap:5px;min-width:0}
+.form .full{grid-column:1/-1}
+.err{color:var(--warn);font-size:13px;font-weight:700}
+.note{font-size:12px;color:var(--muted)}
+.okbox{background:var(--ok-bg);color:var(--ok);padding:13px;border-radius:12px;font-size:13px;font-weight:700}
+
+/* modal */
+.mbg{position:fixed;inset:0;z-index:40;background:#140b13b3;display:grid;place-items:center;overflow-y:auto;padding-top:max(16px,env(safe-area-inset-top,0px));padding-bottom:max(16px,env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.modal{background:var(--surface);color:var(--ink);border-radius:22px;padding:26px;width:min(780px,100%);position:relative;max-height:100%;overflow-y:auto}
+.modal.narrow{width:min(430px,100%)}
+.modal h3{font:600 30px var(--f-display);text-transform:uppercase;margin:6px 0 4px;outline:0}
+.modal .close{position:absolute;right:14px;top:14px;border:0;border-radius:50%;width:34px;height:34px;background:var(--band);font-size:20px;line-height:1}
+.modal p.sub{color:var(--muted);font-size:13px;margin-bottom:12px}
+.stp{display:flex;gap:6px;list-style:none;margin:14px 0 18px;padding:0;flex-wrap:wrap}
+.stp li{font-size:12px;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:6px 12px}
+.stp li.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.stp li.ok{background:var(--soft);color:var(--brand-text);border-color:var(--soft)}
+.fgrid{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:start}
+.fgrid>*{min-width:0}
+.sum{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;font-size:13px;display:flex;flex-direction:column;gap:8px}
+.sum .l{display:flex;justify-content:space-between;gap:10px}
+.sum .tot{border-top:1px solid var(--line);padding-top:9px;font-weight:800;font-size:16px}
+.sum small{color:var(--muted)}
+.srow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.srow:has(input:checked){border-color:var(--brand);background:var(--soft)}
+.srow input{width:18px;height:18px;accent-color:var(--brand);flex:none}
+.srow .sn{flex:1;min-width:0;font-weight:700}
+.srow .sn small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px}
+.day{flex:none;width:58px;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 0;text-align:center;font-size:12px;font-weight:700;position:relative}
+.day b{display:block;font-size:19px;font-family:var(--f-display);font-weight:600}
+.day[aria-pressed=true]{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg)}
+.day.hasw:after{content:"";position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--lime);border:1px solid #19141b}
+.day:disabled{opacity:.35}
+.tod{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:800;min-width:66px}
+.slot small{display:block;font-size:10px;color:var(--ok);font-weight:800}
+.slot.win{border-color:#9bc400;background:var(--ok-bg)}
+.slot[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.slot[aria-pressed=true] small{color:var(--on-brand)}
+.fnav{display:flex;gap:10px;margin-top:20px;align-items:center}
+.grow{flex:1}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--btn-bg);color:var(--btn-fg);padding:12px 18px;border-radius:30px;font-size:13px;font-weight:800;box-shadow:0 12px 30px var(--shadow);max-width:calc(100% - 32px)}
+
+/* горящие предложения и кабинет клиента */
+:root{--hot1:#ff7a1a;--hot2:#ff2d6f;--hb:#20101c}
+svg.fi{width:1em;height:1em;fill:currentColor;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round;flex:none;vertical-align:-.12em}
+nav a.navhot{color:var(--hot2);display:inline-flex;align-items:center;gap:5px}
+.hot-sec,#slots,#how{scroll-margin-top:90px}
+.hot-sec{background:var(--hb);color:#fff;padding:56px 0}
+.hot-sec .kicker{color:#ffb089}
+.hot-sec .h2{display:flex;align-items:center;gap:12px;margin-bottom:0}
+.hot-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.hot-head p{max-width:360px;color:#e6c9d8;font-size:13px}
+.hot-flame{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--hot1),var(--hot2));color:#fff;font-size:26px;flex:none;animation:flick 1.8s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.08)}}
+.hot-sec .chips{margin:18px 0}
+.hot-sec .chip{color:var(--ink)}
+.hot-sec .chip[aria-pressed=true],.hot-sec .chip:hover{color:var(--on-brand)}
+.hot-sec .card{color:var(--ink)}
+.hot-sec .empty{background:#2b1625;border-color:#4a2540;color:#e6c9d8}
+.hot-sec .empty h3{color:#fff}
+.card.hot{box-shadow:0 0 0 2px var(--hot2),0 14px 30px #ff2d6f30}
+.card.hot:hover{box-shadow:0 0 0 2px var(--hot2),0 20px 40px #ff2d6f40}
+.discount.hotd{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,var(--hot1),var(--hot2));color:#fff;border-color:#19141b}
+.time.hotime{display:inline-flex;gap:5px;align-items:center;background:#19141b;color:#fff;font-variant-numeric:tabular-nums}
+.time.hotime svg{color:var(--hot1)}
+.hotchip{position:absolute;z-index:3;top:52px;left:13px;display:inline-flex;gap:5px;align-items:center;border-radius:30px;padding:6px 11px;font-size:12px;font-weight:800;background:linear-gradient(135deg,var(--hot1),var(--hot2));color:#fff;pointer-events:none}
+.slot.hotslot{border-color:var(--hot2);background:linear-gradient(135deg,#fff1e6,#ffe3ee);color:#19141b}
+.slot.hotslot small{color:#c4123f;display:flex;gap:3px;align-items:center;justify-content:center}
+.slot.hotslot[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.slot.hotslot[aria-pressed=true] small{color:var(--on-brand)}
+.tag.hotag{background:linear-gradient(135deg,var(--hot1),var(--hot2));color:#fff}
+.linkbtn{border:0;background:none;padding:0;color:var(--brand-text);font-weight:800;text-decoration:underline}
+a.chip{text-decoration:none;display:inline-block}
+.chip[aria-current]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.cab-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.cab-grid>*{min-width:0}
+.cab-side{display:flex;flex-direction:column;gap:14px}
+.nextc{background:#19141b;color:#fff;border-radius:22px;padding:22px}
+.nextc .kicker{color:#dfff75}
+.nextc h2{font:600 28px/1.1 var(--f-display);text-transform:uppercase;margin:8px 0}
+.nextc p{color:#e8dde4;font-size:14px}
+.nextc .cd{margin-top:12px;display:inline-block;background:#dfff75;color:#19141b;font-weight:800;border-radius:30px;padding:5px 12px;font-size:13px}
+.nextc .btn{background:#fff;color:#19141b;margin-top:14px}
+.nextc .btn:hover{background:var(--brand);color:#fff}
+.bonus{background:var(--brand);color:#fff;border-radius:22px;padding:22px}
+.bonus .pts{font:600 52px/1 var(--f-display);margin:6px 0}
+.bonus .pts small{font:700 14px var(--f-body)}
+.bonus p{font-size:13px}
+.bonus .note{color:#ffe1ef;margin-top:8px}
+.bonus .kicker{color:#fff;opacity:.85}
+.meter{height:8px;border-radius:4px;background:#ffffff40;margin:10px 0}
+.meter i{display:block;height:100%;background:#dfff75;border-radius:4px}
+.note{font-size:12px;color:var(--muted)}
+.sh{font:600 22px var(--f-display);text-transform:uppercase;margin:0 0 12px}
+.bk+.sh,.empty+.sh{margin-top:28px}
+.pf-cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.bnav{display:none}
+@media(max-width:900px){.cab-grid{grid-template-columns:1fr}}
+@media(max-width:760px){
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--header-bg);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:11px;font-weight:800;color:var(--muted);padding:6px 0;border-radius:12px}
+  .bnav a svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .bnav a[aria-current]{color:var(--brand-text)}
+  .bnav a.hotnav{color:var(--hot2)}
+  body{padding-bottom:64px}
+  body.nobnav .bnav{display:none}
+  body.nobnav{padding-bottom:0}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:520px){.hot-sec{padding:44px 0}.hot-flame{width:38px;height:38px;font-size:21px}.pf-cats{grid-template-columns:1fr}}
+@media(max-width:900px){
+  .cats{grid-template-columns:repeat(3,1fr)}
+  .cat-layout,.vgrid{grid-template-columns:1fr}
+  .filt,.side{position:static}
+  .cols{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  nav{display:none}.subnav{display:flex}
+  .hero-grid{grid-template-columns:1fr}
+  .art{height:350px}.blob{width:290px}.artword{font-size:58px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .masterbox{padding:28px}
+}
+@media(max-width:520px){
+  .hero{padding-top:36px}
+  .hero h1{letter-spacing:-1px}
+  .art{height:310px}.blob{width:250px}.artword{font-size:50px}
+  .sticker{width:84px;height:84px;font-size:10px}
+  .cards,.cat-layout .cards{grid-template-columns:1fr}
+  .search{grid-template-columns:1fr}
+  .section{padding:48px 0}.h2{font-size:38px}
+  .cats{grid-template-columns:repeat(2,1fr)}
+  .form{grid-template-columns:1fr}
+  .hide-s{display:none}
+  .modal{padding:20px}
+  .vhero .em{font-size:80px}
+}
+/* v3: подбор окна, охота, подарки, напоминание, FAQ */
+.filt{top:calc(88px + var(--rm,0px) + env(safe-area-inset-top,0px))}
+.side{top:calc(88px + var(--rm,0px) + env(safe-area-inset-top,0px))}
+.remind{background:var(--btn-bg);color:var(--btn-fg);font-size:13px}
+.rm-in{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding-top:9px;padding-bottom:9px}
+.rm-t{flex:1;min-width:220px}
+.rm-in .lt{background:var(--lime);color:var(--on-lime);border-radius:20px;padding:2px 9px;font-weight:800;white-space:nowrap}
+.rm-in a{color:var(--btn-fg);font-weight:800;font-size:12px;white-space:nowrap}
+.heroq{margin-top:14px;font-size:13px}
+.lt{font-variant-numeric:tabular-nums}
+.qz-opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.qz-opts .chip{font-size:13px;padding:11px 16px}
+.qz-res{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.qz-res .win-item span:last-child{text-align:right}
+.wt{display:flex;gap:14px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--line)}
+.wt:first-of-type{border-top:0}
+.wt>div{min-width:0}
+.wt .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.wt .tags span{background:var(--band);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700}
+.wt .cnt{font:600 30px/1 var(--f-display);color:var(--brand-text)}
+.giftbox{background:var(--soft);border-radius:26px;padding:38px;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+.giftbox>*{min-width:0}
+.giftbox h2{font:600 42px/1 var(--f-display);text-transform:uppercase;margin:8px 0 12px}
+.giftbox p{color:var(--muted);font-size:14px;max-width:460px}
+.amts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.gcard{aspect-ratio:1.6;border-radius:22px;background:linear-gradient(135deg,var(--brand),var(--hot1));color:#fff;padding:22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px var(--shadow);transform:rotate(-2deg)}
+.modal .gcard{transform:none;margin:14px 0}
+.gcard .gl{font-weight:800;font-size:20px;letter-spacing:-1px}
+.gcard .ga{font:700 46px/1 var(--f-display)}
+.gcard .gc{display:inline-block;background:#19141b;color:#fff;border-radius:30px;padding:6px 12px;font:700 13px var(--f-body);letter-spacing:2px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin-bottom:8px}
+.faq summary{cursor:pointer;font-weight:800;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:'+';font:600 22px/1 var(--f-display);color:var(--brand-text)}
+.faq details[open] summary:after{content:'−'}
+.faq details p{color:var(--muted);font-size:14px;padding:0 0 16px;max-width:720px}
+.ach{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.ach div{border:1px dashed var(--line);border-radius:14px;padding:10px;font-size:12px;font-weight:600;color:var(--muted)}
+.ach div.on{border:1px solid var(--brand);background:var(--soft);color:var(--ink)}
+.ach b{display:block;font-size:13px}
+.promo{display:flex;gap:8px}
+.promo input{flex:1;min-width:0}
+.pm{font-size:12px;font-weight:700;margin-top:6px;min-height:16px}
+.pm.ok{color:var(--ok)}
+.pm.bad{color:var(--warn)}
+.thm{border:1px solid var(--line);background:var(--surface);border-radius:30px;padding:6px 12px;font-size:12px;font-weight:800}
+@media(max-width:760px){.giftbox{grid-template-columns:1fr;padding:28px}.giftbox h2{font-size:36px}}
+@media(max-width:520px){.ach{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header>
+  <div class="wrap">
+    <div class="head">
+      <a class="logo" href="#home">ЛОВИ<b>ОКНО</b>✳</a>
+      <nav aria-label="Разделы">
+        <a href="#home" data-scroll="hot" class="navhot"><svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Горящие</a>
+        <a href="#home" data-scroll="slots">Свободные окна</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#home" data-scroll="how">Как работает</a>
+        <a href="master.html" target="_blank" rel="noopener">Мастерам ↗</a>
+      </nav>
+      <div class="hr">
+        <a class="ibtn" href="#favorites" aria-label="Избранное"><svg viewBox="0 0 24 24"><path d="M12 21l-1.4-1.3C5.4 15 2 12 2 8.5 2 5.5 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.5 22 8.5c0 3.5-3.4 6.5-8.6 11.2L12 21z"/></svg><span class="badge" id="b-fav" hidden>0</span></a>
+        <a class="ibtn" id="b-watch" href="#watch" aria-label="Охота на окна" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="badge" id="b-w" hidden>0</span></a>
+        <a class="ibtn hide-s" href="#bookings"><span>Кабинет</span><span class="badge" id="b-bk" hidden>0</span></a>
+        <button class="ibtn" id="b-user" data-act="user">Войти</button>
+      </div>
+    </div>
+  </div>
+  <div class="remind" id="remind" hidden></div>
+</header>
+
+<main id="app"></main>
+<div class="bnav" id="bnav" role="navigation" aria-label="Разделы">
+<a href="#home" data-r="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</a>
+<a href="#catalog" data-r="catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Каталог</a>
+<a href="#hot" data-r="hot" class="hotnav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Горящие</a>
+<a href="#bookings" data-r="bookings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>Кабинет</a>
+<a href="#favorites" data-r="favorites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21l-1.4-1.3C5.4 15 2 12 2 8.5 2 5.5 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.5 22 8.5c0 3.5-3.4 6.5-8.6 11.2L12 21z"/></svg>Избранное</a>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <div><a class="logo" href="#home">ЛОВИ<b>ОКНО</b>✳</a></div>
+    <div><a href="#catalog">Каталог</a><a href="#watch">Охота на окна</a><a href="#gifts">Подарки</a><a href="#masters">Мастерам</a><a href="#bookings">Мои записи</a><button class="thm" id="thm" data-act="theme">Тема</button></div>
+    <div>Демо-версия сервиса. Места, цены и отзывы вымышлены. Записи и избранное хранятся только в этом браузере.</div>
+  </div>
+</footer>
+
+<div id="mroot"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var pad=function(n){return String(n).padStart(2,'0')};
+var NF=new Intl.NumberFormat('ru-RU');
+var rub=function(n){return NF.format(n).replace(/ | /g,' ')+' ₽'};
+
+/* ---------- даты ---------- */
+function dayAt(o){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+o);return d}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function isoAt(o){return iso(dayAt(o))}
+function offOf(s){return Math.round((new Date(s+'T00:00:00')-dayAt(0))/864e5)}
+function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes()}
+function minOf(t){var a=t.split(':');return +a[0]*60+ +a[1]}
+function fmtMin(m){return pad(Math.floor(m/60))+':'+pad(m%60)}
+var DF=new Intl.DateTimeFormat('ru-RU',{weekday:'short',day:'numeric',month:'long'});
+var WD=new Intl.DateTimeFormat('ru-RU',{weekday:'short'});
+function dayLabel(s){var o=offOf(s);if(o===0)return 'Сегодня';if(o===1)return 'Завтра';return DF.format(new Date(s+'T00:00:00'))}
+function slotLabel(s){return dayLabel(s.date)+' · '+s.t}
+function h(str){var x=2166136261;for(var i=0;i<str.length;i++){x^=str.charCodeAt(i);x=Math.imul(x,16777619)}return (x>>>0)/4294967295}
+
+/* ---------- данные ---------- */
+var CATS={
+  nails:{n:'Маникюр',e:'💅',k:'маникюр педикюр ногти гель лак'},
+  hair:{n:'Волосы',e:'✂️',k:'стрижка волосы окрашивание укладка парикмахер'},
+  brows:{n:'Брови и ресницы',e:'✨',k:'брови ресницы ламинирование наращивание'},
+  massage:{n:'Массаж',e:'💆',k:'массаж спина шея расслабляющий'},
+  face:{n:'Косметология',e:'🧴',k:'косметолог чистка лица пилинг уход кожа'},
+  barber:{n:'Барбершоп',e:'💈',k:'барбер борода мужская стрижка бритьё'}
+};
+var ROLE={nails:'Мастер ногтевого сервиса',hair:'Стилист-парикмахер',brows:'Бровист и лэшмейкер',massage:'Массажист',face:'Косметолог',barber:'Барбер'};
+function svc(a){return a.map(function(x,i){return {id:'s'+(i+1),name:x[0],dur:x[1],price:x[2]}})}
+function mst(a){return a.map(function(x,i){return {id:'m'+(i+1),name:x}})}
+var BASE=[
+ {id:'rozovyj-shum',name:'Студия «Розовый шум»',cat:'nails',district:'Тверской',dist:1.2,rating:4.9,count:212,open:10,close:21,addr:'Тверская ул., 14',disc:25,hot:0,
+  about:'Светлая студия на втором этаже. Работаем по стерильным протоколам, используем гель-лаки премиум-класса и держим покрытие три недели.',
+  services:svc([['Маникюр + покрытие',90,2000],['Маникюр без покрытия',60,1400],['Педикюр + покрытие',100,2600],['Снятие + маникюр',100,2300],['Дизайн на один ноготь',10,200]]),masters:mst(['Ксения','Дарья','Олеся'])},
+ {id:'alina-hair',name:'Алина · студия Alina Hair',cat:'hair',district:'Арбат',dist:2.4,rating:4.8,count:134,open:11,close:20,addr:'Арбат, 25',disc:20,hot:0,
+  about:'Частная студия стилиста Алины. Стрижки, окрашивание и уход, подбор формы под тип лица и образ жизни.',
+  services:svc([['Стрижка и укладка',75,3000],['Окрашивание корней',120,4500],['Сложное окрашивание',240,9500],['Укладка',45,1800],['Уход Olaplex',40,2500]]),masters:mst(['Алина'])},
+ {id:'beauty-room',name:'Beauty room',cat:'brows',district:'Пресненский',dist:0.9,rating:4.9,count:301,open:10,close:21,addr:'Большая Грузинская ул., 20',disc:30,hot:0,
+  about:'Небольшая студия бровей и ресниц. Работаем по записи, без очередей и с запасом времени на каждого гостя.',
+  services:svc([['Архитектура бровей',45,1500],['Ламинирование бровей',60,2200],['Ламинирование ресниц',75,2500],['Наращивание ресниц, классика',120,3200],['Окрашивание бровей',30,900]]),masters:mst(['Мария','Влада'])},
+ {id:'tihij-bereg',name:'Массажная студия «Тихий берег»',cat:'massage',district:'Хамовники',dist:3.1,rating:4.8,count:96,open:9,close:22,addr:'Остоженка, 11',disc:20,hot:0,
+  about:'Спокойная студия массажа с кабинетами на одного гостя. Работаем с болью в спине и шее, снятием напряжения после рабочего дня.',
+  services:svc([['Классический массаж',60,3000],['Массаж спины и шеи',30,1700],['Антицеллюлитный массаж',60,3400],['Расслабляющий массаж',90,4500]]),masters:mst(['Игорь','Светлана'])},
+ {id:'chistaya-kozha',name:'Косметология «Чистая кожа»',cat:'face',district:'Китай-город',dist:1.8,rating:4.7,count:158,open:10,close:20,addr:'Маросейка, 6',disc:15,hot:0,
+  about:'Кабинет косметологии с врачебным подходом. Подбираем уход после консультации и не навязываем лишние процедуры.',
+  services:svc([['Чистка лица',90,3800],['Пилинг',45,2600],['Мезотерапия',60,4200],['Уход «Сияние»',60,3200]]),masters:mst(['Елена','Анна'])},
+ {id:'borodach',name:'Барбершоп «Бородач»',cat:'barber',district:'Таганский',dist:2.7,rating:4.9,count:412,open:10,close:22,addr:'Таганская ул., 30',disc:20,hot:0,
+  about:'Классический барбершоп с кофе и горячими полотенцами. Стрижки, борода и бритьё опасной бритвой.',
+  services:svc([['Мужская стрижка',45,1800],['Стрижка + борода',75,2800],['Оформление бороды',30,1200],['Королевское бритьё',40,1900]]),masters:mst(['Артём','Денис','Макс'])},
+ {id:'nail-lab',name:'Nail Lab',cat:'nails',district:'Чистые пруды',dist:2.0,rating:4.6,count:87,open:10,close:21,addr:'Покровка, 8',disc:25,hot:0,
+  about:'Лаборатория ногтей: аккуратный маникюр, укрепление и педикюр. Мастера работают быстро и без спешки.',
+  services:svc([['Гель-лак',75,1700],['Маникюр + укрепление',100,2400],['Педикюр',80,2300]]),masters:mst(['Алёна','Рита'])},
+ {id:'volna',name:'Салон «Волна»',cat:'hair',district:'Замоскворечье',dist:3.5,rating:4.7,count:189,open:10,close:21,addr:'Большая Ордынка, 18',disc:20,hot:0,
+  about:'Семейный салон для стрижек и окрашивания. Есть детские стрижки и уход после кератина.',
+  services:svc([['Женская стрижка',60,2600],['Стрижка + укладка',90,3400],['Окрашивание в один тон',150,6200],['Кератиновое выпрямление',180,7500]]),masters:mst(['Наталья','Полина'])}
+];
+var POOL_N=['Анна','Мария','Ольга','Ирина','Катя','Юля','Света'];
+var POOL_T=['Записалась в тот же день, приняли вовремя. Результат держится уже вторую неделю.','Аккуратная работа и приятная атмосфера. Цена за окно приятно удивила.','Мастер всё объяснил и учёл мои пожелания. Приду ещё.','Чисто, спокойно, без ожидания. Запись подтвердили за пару минут.','Хорошее соотношение цены и качества, рекомендую подругам.'];
+var POOL_D=['2 недели назад','3 недели назад','месяц назад','5 недель назад'];
+function seedReviews(v){var o=[];for(var i=0;i<3;i++){var k=Math.floor(h(v.id+i)*100);o.push({n:POOL_N[k%POOL_N.length],r:i===2&&v.rating<4.8?4:5,t:POOL_T[(k+i)%POOL_T.length],d:POOL_D[(k+i*2)%POOL_D.length]})}return o}
+
+/* ---------- хранилище ---------- */
+var KEY='lovi-okno-v1',mem={};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return mem}}
+var S=Object.assign({bookings:[],favs:[],reviews:{},user:null,custom:[],prefs:{cats:[],tod:'any'},watches:[],gifts:[],recent:[],theme:null},load());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){mem=S}}
+var VENUES=[];
+function buildVenues(){
+  var today=isoAt(0);
+  S.custom=S.custom.filter(function(c){return c.custom.date>=today});
+  VENUES=BASE.concat(S.custom);
+}
+buildVenues();
+function byId(id){return VENUES.filter(function(v){return v.id===id})[0]}
+
+/* ---------- слоты ---------- */
+var ignoreId=null;
+function masterFree(v,m,date,t){
+  if(!v.custom&&h(v.id+m.id+date+t)<.38)return false;
+  return !S.bookings.some(function(b){return b.status==='ok'&&b.id!==ignoreId&&b.venueId===v.id&&b.masterId===m.id&&b.date===date&&b.time===t});
+}
+function slots(v,date,masterId,dur){
+  var off=offOf(date);if(off<0)return [];
+  var times=[],m;
+  if(v.custom){if(v.custom.date===date)times=[v.custom.time]}
+  else for(m=v.open*60;m+dur<=v.close*60;m+=30)times.push(fmtMin(m));
+  var ms=masterId==='any'?v.masters:v.masters.filter(function(x){return x.id===masterId});
+  var out=[];
+  times.forEach(function(t){
+    if(off===0&&minOf(t)<nowMin()+30)return;
+    if(!ms.some(function(x){return masterFree(v,x,date,t)}))return;
+    var um=off*1440+minOf(t)-nowMin();
+    var hot=!v.custom&&(um<=240||(off<=1&&h(v.id+date+t+'hot')<.14));
+    out.push({t:t,date:date,off:off,um:um,hot:hot,win:hot||(v.custom?true:(off<=2&&h(v.id+date+t+'w')<.35))});
+  });
+  return out;
+}
+function discOf(v,hot){return hot?Math.min(60,v.disc+10):v.disc}
+function winPrice(v,p,hot){return Math.round(p*(1-discOf(v,hot)/100)/10)*10}
+function minDur(v){return Math.min.apply(null,v.services.map(function(s){return s.dur}))}
+function minPrice(v){return Math.min.apply(null,v.services.map(function(s){return s.price}))}
+function hotSvc(v){return v.services[v.hot||0]}
+function windowsOf(v,n,onlyHot){
+  var sv=hotSvc(v),out=[];
+  for(var o=0;o<=7&&out.length<n;o++){
+    slots(v,isoAt(o),'any',sv.dur).forEach(function(s){if(s.win&&(!onlyHot||s.hot)&&out.length<n)out.push({v:v,sv:sv,date:s.date,t:s.t,off:s.off,um:s.um,hot:s.hot,disc:discOf(v,s.hot),price:winPrice(v,sv.price,s.hot)})});
+    if(onlyHot&&o>=1)break;
+  }
+  return out;
+}
+function hotWindows(){var out=[];VENUES.forEach(function(v){out=out.concat(windowsOf(v,2,true))});out.sort(function(a,b){return a.um-b.um});return out}
+function venueHot(v){return windowsOf(v,1,true)[0]||null}
+function umTxt(m){if(m<=0)return 'уже идёт';if(m<60)return 'через '+m+' мин';if(m<1440){var h2=Math.floor(m/60),r=m%60;return 'через '+h2+' ч'+(r?' '+r+' мин':'')}return null}
+function todOk(t,tod){var m=minOf(t);return tod==='any'||(tod==='morning'&&m<720)||(tod==='day'&&m>=720&&m<1020)||(tod==='eve'&&m>=1020)}
+function rate(v){var r=S.reviews[v.id]||[];var c=v.count+r.length;var avg=c?(v.rating*v.count+r.reduce(function(s,x){return s+x.r},0))/c:0;return {avg:avg,c:c}}
+var fm1=function(n){return n.toFixed(1).replace('.',',')};
+var distTxt=function(v){return fm1(v.dist)+' км'};
+
+/* ---------- фильтры каталога ---------- */
+var DEF={q:'',cat:'all',district:'all',date:'any',tod:'any',sort:'rec',price:10000,rating:0,win:false,hot:false,soon:false};
+var F=Object.assign({},DEF);
+function matchQ(v,q){
+  q=q.trim().toLowerCase();if(!q)return true;
+  var hay=(v.name+' '+CATS[v.cat].n+' '+CATS[v.cat].k+' '+v.services.map(function(s){return s.name}).join(' ')+' '+v.district).toLowerCase();
+  return q.split(/\s+/).every(function(w){return hay.indexOf(w)>-1});
+}
+function nextSlot(v,f){
+  var offs=f.date==='any'?[0,1,2,3,4,5,6]:[+f.date],dur=minDur(v);
+  for(var i=0;i<offs.length;i++){
+    var l=slots(v,isoAt(offs[i]),'any',dur).filter(function(s){return todOk(s.t,f.tod)&&(!f.win||s.win)&&(!f.hot||s.hot)&&(!f.soon||s.um<=180)});
+    if(l.length)return l[0];
+  }
+  return null;
+}
+function filtered(){
+  var list=VENUES.filter(function(v){
+    if(!matchQ(v,F.q))return false;
+    if(F.cat!=='all'&&v.cat!==F.cat)return false;
+    if(F.district!=='all'&&v.district!==F.district)return false;
+    if(minPrice(v)>F.price)return false;
+    if(F.rating&&rate(v).avg<F.rating&&rate(v).c>0)return false;
+    if(F.date!=='any'||F.tod!=='any'||F.win||F.hot||F.soon){if(!nextSlot(v,F))return false}
+    return true;
+  }).map(function(v){return {v:v,sl:nextSlot(v,F)}});
+  list.sort(function(a,b){
+    var ra=rate(a.v),rb=rate(b.v);
+    if(F.sort==='rating')return rb.avg-ra.avg;
+    if(F.sort==='dist')return a.v.dist-b.v.dist;
+    if(F.sort==='price')return minPrice(a.v)-minPrice(b.v);
+    return rb.avg*Math.log(rb.c+2)-ra.avg*Math.log(ra.c+2);
+  });
+  return list;
+}
+var DISTRICTS=function(){var s={};VENUES.forEach(function(v){s[v.district]=1});return Object.keys(s).sort()};
+
+/* ---------- мелкие компоненты ---------- */
+var FIRE='<svg class="fi" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
+var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21l-1.4-1.3C5.4 15 2 12 2 8.5 2 5.5 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.6 3 22 5.5 22 8.5c0 3.5-3.4 6.5-8.6 11.2L12 21z"/></svg>';
+function favBtn(id){var on=S.favs.indexOf(id)>-1;return '<button class="fav" data-act="fav" data-id="'+id+'" aria-pressed="'+on+'" aria-label="'+(on?'Убрать из избранного':'В избранное')+'">'+HEART+'</button>'}
+function ratingTxt(v){var r=rate(v);return r.c?'<span class="rt"><b>★</b> '+fm1(r.avg)+'</span> ('+r.c+')':'Новое место'}
+function vcard(v,sl){
+  var c=CATS[v.cat],vh=venueHot(v);
+  return '<article class="card'+(vh?' hot':'')+'"><div class="photo g-'+v.cat+'"><a class="cover" href="#v-'+v.id+'" aria-label="'+esc(v.name)+'"></a><span class="discount">до −'+(vh?discOf(v,true):v.disc)+'%</span>'+(vh?'<span class="hotchip">'+FIRE+' Горит · '+esc(umTxt(vh.um)||dayLabel(vh.date)+' '+vh.t)+'</span>':'')+'<span class="emoji">'+c.e+'</span>'+favBtn(v.id)+(sl?'<span class="time">'+esc(slotLabel(sl))+'</span>':'')+'</div>'+
+  '<div class="body"><div class="cat">'+c.n+'</div><h3><a href="#v-'+v.id+'">'+esc(v.name)+'</a></h3><div class="master">'+ratingTxt(v)+' · '+esc(v.district)+' · '+distTxt(v)+'</div>'+
+  '<div class="bottom"><div class="price"><small>от</small> <strong>'+rub(minPrice(v))+'</strong></div><a class="book" href="#v-'+v.id+'">Записаться ↗</a></div></div></article>';
+}
+function wcard(w){
+  var v=w.v,c=CATS[v.cat];
+  var hot=w.hot,tm=hot?(umTxt(w.um)||dayLabel(w.date)+' · '+w.t):dayLabel(w.date)+' · '+w.t;
+  return '<article class="card'+(hot?' hot':'')+'"><div class="photo g-'+v.cat+'">'+(hot?'<span class="discount hotd">'+FIRE+' −'+w.disc+'%</span>':'<span class="discount">−'+w.disc+'%</span>')+'<span class="emoji">'+c.e+'</span><span class="time'+(hot?' hotime':'')+'">'+(hot?FIRE+' ':'')+esc(tm)+'</span></div>'+
+  '<div class="body"><div class="cat">'+c.n+'</div><h3>'+esc(w.sv.name)+'</h3><div class="master"><a href="#v-'+v.id+'">'+esc(v.name)+'</a> · '+distTxt(v)+'</div>'+
+  '<div class="bottom"><div class="price"><strong>'+rub(w.price)+'</strong><span class="old">'+rub(w.sv.price)+'</span></div><button class="book" data-act="bookwin" data-v="'+v.id+'" data-d="'+w.date+'" data-t="'+w.t+'" data-h="'+(hot?1:0)+'">Ловлю окно ↗</button></div></div></article>';
+}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},2600)}
+
+/* ---------- страницы ---------- */
+var app=$('#app');
+var homeCat='all';
+function allWindows(){
+  var out=[];VENUES.forEach(function(v){out=out.concat(windowsOf(v,3).filter(function(w){return !w.hot}).slice(0,1))});
+  out.sort(function(a,b){return a.date===b.date?(a.t<b.t?-1:1):(a.date<b.date?-1:1)});
+  return out;
+}
+function homeWindowsHTML(){
+  var l=allWindows().filter(function(w){return homeCat==='all'||w.v.cat===homeCat});
+  return l.length?l.map(wcard).join(''):'<div class="empty"><h3>Окон пока нет</h3><p>В этой категории свободных окон нет. Загляни в каталог или выбери другую услугу.</p><a class="btn" href="#catalog">Открыть каталог</a></div>';
+}
+function todayCount(){var n=0;VENUES.forEach(function(v){slots(v,isoAt(0),'any',hotSvc(v).dur).forEach(function(s){if(s.win)n++})});return n}
+function renderHome(){
+  var opts=DISTRICTS().map(function(d){return '<option>'+esc(d)+'</option>'}).join('');
+  var names={};VENUES.forEach(function(v){names[v.name]=1;v.services.forEach(function(s){names[s.name]=1})});
+  var dl=Object.keys(names).map(function(n){return '<option value="'+esc(n)+'">'}).join('');
+  var chips='<button class="chip" data-act="hcat" data-c="all" aria-pressed="true">Все услуги</button>'+Object.keys(CATS).map(function(k){return '<button class="chip" data-act="hcat" data-c="'+k+'" aria-pressed="false">'+CATS[k].n+'</button>'}).join('');
+  var catbtns=Object.keys(CATS).map(function(k){var n=VENUES.filter(function(v){return v.cat===k}).length;return '<button class="catbtn" data-act="gocat" data-c="'+k+'"><span class="e" aria-hidden="true">'+CATS[k].e+'</span><b>'+CATS[k].n+'</b><small>'+n+' '+(n===1?'место':n<5?'места':'мест')+'</small></button>'}).join('');
+  var top=VENUES.slice().sort(function(a,b){var ra=rate(a),rb=rate(b);return rb.avg*Math.log(rb.c+2)-ra.avg*Math.log(ra.c+2)}).slice(0,3).map(function(v){return vcard(v,null)}).join('');
+  var quick=[['Маникюр сегодня',{cat:'nails',date:'0'}],['Стрижка завтра',{cat:'hair',date:'1'}],['Брови вечером',{cat:'brows',tod:'eve'}],['Массаж после работы',{cat:'massage',tod:'eve'}],['Барбер утром',{cat:'barber',tod:'morning'}],['Только горящие',{hot:true}]].map(function(q,i){return '<button class="chip" data-act="quick" data-i="'+i+'">'+q[0]+'</button>'}).join('');
+  quick=quick;
+  window.__QUICK=[{cat:'nails',date:'0'},{cat:'hair',date:'1'},{cat:'brows',tod:'eve'},{cat:'massage',tod:'eve'},{cat:'barber',tod:'morning'},{hot:true}];
+  app.innerHTML=
+  '<section class="hero"><div class="wrap hero-grid"><div><div class="pill">✳ Красота в нужный момент</div><h1>Поймай<em>своё окно.</em></h1>'+
+  '<p class="lead">Свободные записи на сегодня и завтра по приятной цене. Найди мастера рядом, выбери время и запишись за минуту.</p>'+
+  '<form class="search" data-form="hsearch" role="search"><div class="fld wide"><label for="hq">Услуга или место</label><input type="text" id="hq" list="hdl" placeholder="Маникюр, стрижка, массаж…" autocomplete="off"><datalist id="hdl">'+dl+'</datalist></div>'+
+  '<div class="fld"><label for="hd">Район</label><select id="hd"><option value="all">Вся Москва</option>'+opts+'</select></div>'+
+  '<div class="fld"><label for="hdate">Когда</label><select id="hdate"><option value="any">Любой день</option><option value="0">Сегодня</option><option value="1">Завтра</option></select></div>'+
+  '<div class="fld wide"><label for="htod">Время суток</label><select id="htod"><option value="any">Любое время</option><option value="morning">Утро, до 12:00</option><option value="day">День, 12:00–17:00</option><option value="eve">Вечер, после 17:00</option></select></div>'+
+  '<button class="btn">Найти окно ↗</button></form><p class="heroq">Не знаешь, что выбрать? <button class="linkbtn" data-act="gowz">Подобрать окно за 3 клика ↓</button></p></div>'+
+  '<div class="art" aria-hidden="true"><div class="blob"></div><div class="artword">BEAUTY<br>HAPPENS<small>RIGHT ON TIME</small></div><div class="sticker">до −30%<br>на<br>окна</div><div class="float f1"><b>'+FIRE+' '+hotWindows().length+'</b>горящих окон сейчас</div><div class="float f2">Твой момент ✳</div></div></div></section>'+
+  '<div class="ticker" aria-hidden="true">СВОБОДНЫЕ ОКНА <span>✳</span> ЛЮБИМЫЕ МАСТЕРА <span>✳</span> ЦЕНЫ НИЖЕ <span>✳</span> ЛОВИ МОМЕНТ <span>✳</span></div>'+
+  hotSectionHTML()+wizardHTML()+'<section class="section"><div class="wrap"><div class="kicker">Все направления</div><h2 class="h2">Что ищешь?</h2><div class="cats">'+catbtns+'</div></div></section>'+
+  '<section class="section" id="slots" style="padding-top:0"><div class="wrap"><div class="intro"><div><div class="kicker">Твой следующий beauty moment</div><h2 class="h2" style="margin-bottom:0">Успей занять<br>свободное окно</h2></div><p>Выбери окно со скидкой, подтверди время и получи номер записи. Оплата на месте.</p></div><div class="chips" role="group" aria-label="Фильтр по услугам">'+chips+'</div><div class="cards" id="hwin">'+homeWindowsHTML()+'</div></div></section>'+
+  '<section class="section" style="padding-top:0"><div class="wrap"><div class="intro"><div><div class="kicker">Любимые места</div><h2 class="h2" style="margin-bottom:0">Лучшие по отзывам</h2></div><a class="btn ghost" href="#catalog">Весь каталог →</a></div><div class="cards" style="margin-top:24px">'+top+'</div></div></section>'+
+  '<section class="section how" id="how"><div class="wrap"><div class="kicker">Никакой магии. Только удобство.</div><h2 class="h2">Три шага до красоты</h2><div class="steps"><div class="step"><div class="num">01</div><h3>Выбираешь услугу</h3><p>Находишь нужную процедуру рядом и смотришь свободное время.</p></div><div class="step"><div class="num">02</div><h3>Ловишь скидку</h3><p>Выбираешь подходящее окно и видишь итоговую цену до подтверждения.</p></div><div class="step"><div class="num">03</div><h3>Приходишь красивой</h3><p>Запись подтверждается сразу. Её можно перенести или отменить в разделе «Мои записи».</p></div></div></div></section>'+
+  '<section class="section"><div class="wrap"><div class="kicker">Популярные запросы</div><h2 class="h2">Быстрый поиск</h2><div class="quick">'+quick+'</div></div></section>'+
+  recentHTML()+'<section class="section" style="padding-top:0"><div class="wrap">'+giftIntro()+'</div></section>'+faqHTML()+
+  '<section class="section" style="padding-top:0"><div class="wrap"><div class="masterbox"><div><h2>У тебя есть<br>свободное окно?</h2><p>Не оставляй время пустым. Размести окно, назначь свою скидку и найди клиента, которому удобно прийти именно сейчас.</p></div><a class="btn" href="#masters">Я мастер — открыть кабинет ↗</a></div></div></section>';
+}
+function filtersHTML(){
+  var cats='<button class="chip" data-act="fcat" data-c="all" aria-pressed="'+(F.cat==='all')+'">Все</button>'+Object.keys(CATS).map(function(k){return '<button class="chip" data-act="fcat" data-c="'+k+'" aria-pressed="'+(F.cat===k)+'">'+CATS[k].n+'</button>'}).join('');
+  var sel=function(v,cur){return v===cur?' selected':''};
+  return '<div class="fg"><label for="f-q">Поиск</label><input type="text" id="f-q" data-f="q" placeholder="Услуга или место" value="'+esc(F.q)+'"></div>'+
+  '<div class="fg"><span class="lab">Категория</span><div class="chips" style="margin:4px 0 0;gap:6px">'+cats+'</div></div>'+
+  '<div class="fg"><label for="f-district">Район</label><select id="f-district" data-f="district"><option value="all">Вся Москва</option>'+DISTRICTS().map(function(d){return '<option'+sel(d,F.district)+'>'+esc(d)+'</option>'}).join('')+'</select></div>'+
+  '<div class="fg"><label for="f-date">Когда</label><select id="f-date" data-f="date"><option value="any"'+sel('any',F.date)+'>Любой день</option><option value="0"'+sel('0',F.date)+'>Сегодня</option><option value="1"'+sel('1',F.date)+'>Завтра</option><option value="2"'+sel('2',F.date)+'>Послезавтра</option></select></div>'+
+  '<div class="fg"><label for="f-tod">Время суток</label><select id="f-tod" data-f="tod"><option value="any"'+sel('any',F.tod)+'>Любое</option><option value="morning"'+sel('morning',F.tod)+'>Утро, до 12:00</option><option value="day"'+sel('day',F.tod)+'>День, 12:00–17:00</option><option value="eve"'+sel('eve',F.tod)+'>Вечер, после 17:00</option></select></div>'+
+  '<div class="fg"><label for="f-price">Цена от: до <output id="pv">'+(F.price>=10000?'любая':rub(F.price))+'</output></label><input type="range" id="f-price" data-f="price" min="1000" max="10000" step="500" value="'+F.price+'"></div>'+
+  '<div class="fg"><label for="f-rating">Рейтинг</label><select id="f-rating" data-f="rating"><option value="0"'+sel('0',String(F.rating))+'>Любой</option><option value="4.5"'+sel('4.5',String(F.rating))+'>От 4,5</option><option value="4.8"'+sel('4.8',String(F.rating))+'>От 4,8</option></select></div>'+
+  '<label class="chk"><input type="checkbox" id="f-hot" data-f="hot"'+(F.hot?' checked':'')+'> '+FIRE+' Только горящие</label>'+
+  '<label class="chk"><input type="checkbox" id="f-soon" data-f="soon"'+(F.soon?' checked':'')+'> ⏱ Ближайшие 3 часа</label>'+
+  '<label class="chk"><input type="checkbox" id="f-win" data-f="win"'+(F.win?' checked':'')+'> Только окна со скидкой</label>'+
+  '<button class="btn ghost sm" data-act="freset">Сбросить фильтры</button>';
+}
+function renderCatalog(){
+  app.innerHTML='<section class="section" style="padding-top:40px"><div class="wrap"><div class="kicker">Каталог</div><h1 class="h2">Места рядом</h1><div class="cat-layout"><aside class="filt" aria-label="Фильтры">'+filtersHTML()+'</aside><div><div class="resbar"><span id="rcount" aria-live="polite"></span><button class="btn ghost sm" data-act="watchadd">🔔 Следить за этим поиском</button><label>Сортировка <select id="f-sort" data-f="sort"><option value="rec">Рекомендуем</option><option value="rating">По рейтингу</option><option value="dist">Ближе ко мне</option><option value="price">Дешевле</option></select></label></div><div class="cards" id="results"></div></div></div></div></section>';
+  $('#f-sort').value=F.sort;
+  renderResults();
+}
+function renderResults(){
+  var l=filtered(),n=l.length;
+  $('#rcount').textContent='Найдено: '+n+' '+(n%10===1&&n%100!==11?'место':(n%10>1&&n%10<5&&(n%100<10||n%100>20))?'места':'мест');
+  $('#results').innerHTML=n?l.map(function(x){return vcard(x.v,x.sl)}).join(''):'<div class="empty"><h3>Ничего не нашли</h3><p>Попробуй другой день, время суток или убери часть фильтров.</p><button class="btn" data-act="freset">Сбросить фильтры</button></div>';
+}
+var draft={vid:null,ids:[]};
+var rvStar=5;
+function renderVenue(id){
+  var v=byId(id);
+  if(!v){app.innerHTML='<section class="section"><div class="wrap"><div class="empty" style="margin-top:20px"><h3>Место не найдено</h3><p>Возможно, мастер уже убрал своё окно.</p><a class="btn" href="#catalog">В каталог</a></div></div></section>';return}
+  if(draft.vid!==v.id)draft={vid:v.id,ids:[]};
+  S.recent=[v.id].concat(S.recent.filter(function(x){return x!==v.id})).slice(0,8);save();
+  var c=CATS[v.cat],r=rate(v),fav=S.favs.indexOf(v.id)>-1;
+  var revs=(S.reviews[v.id]||[]).slice().reverse().concat(v.custom?[]:seedReviews(v));
+  var ws=windowsOf(v,4);
+  var user=S.user||{};
+  app.innerHTML='<section class="section" style="padding-top:28px"><div class="wrap"><a class="crumb" href="#catalog">← Каталог</a>'+
+  '<div class="vhero g-'+v.cat+'"><span class="em" aria-hidden="true">'+c.e+'</span><h1>'+esc(v.name)+'</h1></div>'+
+  '<div class="vgrid"><div>'+
+  '<div class="panel"><h2>Услуги</h2>'+v.services.map(function(s){return '<div class="svc"><div class="sn"><b>'+esc(s.name)+'</b><small>'+s.dur+' мин</small></div><b>'+rub(s.price)+'</b><button class="btn ghost sm" data-act="tsvc" data-id="'+s.id+'" aria-pressed="'+(draft.ids.indexOf(s.id)>-1)+'">'+(draft.ids.indexOf(s.id)>-1?'Выбрано ✓':'Выбрать')+'</button></div>'}).join('')+'<p class="note" style="margin-top:10px">В окнах со скидкой цена ниже на '+v.disc+'%. Итог виден перед подтверждением.</p></div>'+
+  '<div class="panel"><h2>Мастера</h2><div class="mlist">'+v.masters.map(function(m){return '<div class="mcard"><span class="av" aria-hidden="true">'+esc(m.name[0])+'</span><div><b>'+esc(m.name)+'</b><small>'+ROLE[v.cat]+'</small></div></div>'}).join('')+'</div></div>'+
+  '<div class="panel"><h2>О месте</h2><p>'+esc(v.about)+'</p></div>'+
+  '<div class="panel" id="reviews"><h2>Отзывы'+(r.c?' · '+fm1(r.avg)+' ★':'')+'</h2>'+(revs.length?revs.map(function(x){return '<div class="rv"><span class="rt"><b>'+'★'.repeat(x.r)+'</b></span> <b>'+esc(x.n)+'</b> <small>· '+esc(x.d)+'</small><p class="t">'+esc(x.t)+'</p></div>'}).join(''):'<p class="note">Отзывов пока нет. Будь первой.</p>')+
+  '<form data-form="review" style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px"><div class="lab" id="rv-l">Твоя оценка</div><div class="stars" role="group" aria-labelledby="rv-l">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-act="star" data-i="'+i+'" aria-pressed="'+(i<=rvStar)+'" aria-label="'+i+' из 5">★</button>'}).join('')+'</div>'+
+  '<div class="form" style="margin-top:8px"><div class="fg"><label class="lab" for="rv-n">Имя</label><input type="text" id="rv-n" value="'+esc(user.name||'')+'" placeholder="Как тебя зовут"></div><div class="fg full"><label class="lab" for="rv-t">Отзыв</label><textarea id="rv-t" placeholder="Расскажи, как всё прошло"></textarea></div></div><p class="err" id="rv-e" role="alert" hidden></p><button class="btn sm" style="margin-top:12px">Опубликовать отзыв</button></form></div>'+
+  '</div><aside class="side"><div class="panel"><div class="cat">'+c.n+'</div><p style="margin:6px 0 10px">'+ratingTxt(v)+'</p>'+
+  '<div class="row"><span>Адрес</span><span>'+esc(v.addr)+'</span></div><div class="row"><span>Район</span><span>'+esc(v.district)+' · '+distTxt(v)+'</span></div><div class="row"><span>Часы</span><span>'+(v.custom?'по записи':pad(v.open)+':00–'+pad(v.close)+':00')+'</span></div>'+
+  '<div class="fnav" style="margin-top:14px"><button class="btn grow" data-act="bookv">Записаться ↗</button><button class="btn ghost" data-act="fav" data-id="'+v.id+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Убрать из избранного':'В избранное')+'">'+(fav?'♥':'♡')+'</button></div>'+
+  '<button class="btn ghost sm" style="width:100%;margin-top:8px" data-act="share">Скопировать ссылку</button></div>'+
+  '<div class="panel"><h2 style="font-size:22px">Ближайшие окна</h2><div style="display:flex;flex-direction:column;gap:8px">'+(ws.length?ws.map(function(w){return '<button class="win-item" data-act="bookwin" data-v="'+v.id+'" data-d="'+w.date+'" data-t="'+w.t+'" data-h="'+(w.hot?1:0)+'"><span>'+esc(dayLabel(w.date))+' · '+w.t+'<br><small style="color:var(--muted)">'+esc(w.sv.name)+' · '+rub(w.price)+'</small></span><em>'+(w.hot?FIRE+' ':'')+'−'+w.disc+'%</em></button>'}).join(''):'<p class="note">Свободных окон со скидкой сейчас нет. Выбери услугу и посмотри обычное время.</p>')+'</div></div></aside></div></div></section>'+
+  '<div class="cart" id="cart" hidden></div>';
+  updateCart();
+}
+function updateCart(){
+  var el=$('#cart');if(!el)return;
+  var v=byId(draft.vid);
+  if(!v||!draft.ids.length){el.hidden=true;return}
+  var total=svcTotal(v,draft.ids),dur=svcDur(v,draft.ids);
+  el.hidden=false;
+  el.innerHTML='<div class="in"><div><b>Выбрано: '+draft.ids.length+'</b> · '+dur+' мин<br><span class="note">Итого от '+rub(total)+'</span></div><button class="btn" data-act="bookv">Выбрать время ↗</button></div>';
+}
+function svcTotal(v,ids){return ids.reduce(function(s,id){return s+v.services.filter(function(x){return x.id===id})[0].price},0)}
+function svcDur(v,ids){return ids.reduce(function(s,id){return s+v.services.filter(function(x){return x.id===id})[0].dur},0)}
+
+function upcoming(b){return b.status==='ok'&&new Date(b.date+'T'+b.time+':00')>=new Date()}
+/* ---------- горящие на главной ---------- */
+var MASTER_URL='master.html';
+var homeHot='all';
+function hasPrefs(){return S.prefs.cats.length>0||S.prefs.tod!=='any'}
+function prefHot(){return hotWindows().filter(function(w){return (!S.prefs.cats.length||S.prefs.cats.indexOf(w.v.cat)>-1)&&todOk(w.t,S.prefs.tod)})}
+function hotCardsHTML(){
+  var l=(homeHot==='mine'&&hasPrefs())?prefHot():hotWindows();
+  return l.length?l.slice(0,6).map(wcard).join(''):'<div class="empty"><h3>Горящих окон нет</h3><p>'+(homeHot==='mine'?'По твоим настройкам сейчас ничего не горит. Загляни позже.':'Загляни позже: окна загораются, когда до начала остаётся мало времени.')+'</p></div>';
+}
+function hotSectionHTML(){
+  var n=hotWindows().length;
+  var chips=hasPrefs()?'<div class="chips" role="group" aria-label="Горящие окна"><button class="chip" data-act="hotf" data-f="all" aria-pressed="'+(homeHot==='all')+'">Все ('+n+')</button><button class="chip" data-act="hotf" data-f="mine" aria-pressed="'+(homeHot==='mine')+'">Для меня ('+prefHot().length+')</button></div>':'<div class="chips"><a class="chip" href="#profile">Выбрать свои направления →</a></div>';
+  return '<section class="hot-sec" id="hot"><div class="wrap"><div class="hot-head"><div><div class="kicker">Скидка больше, время ближе</div><h2 class="h2"><span class="hot-flame">'+FIRE+'</span>Горящие предложения</h2></div><p>Мастер освободил время и добавил скидку. Такие окна сгорают к началу записи.</p></div>'+chips+'<div class="cards" id="hotcards">'+hotCardsHTML()+'</div><div style="margin-top:20px"><a class="btn" href="#catalog" data-act="allhot">Все горящие в каталоге →</a></div></div></section>';
+}
+
+/* ---------- личный кабинет клиента ---------- */
+function cabShell(tab,inner){
+  var u=S.user,nm=u?u.name.split(' ')[0]:'гость';
+  var tabs=[['bookings','Мои записи'],['favorites','Избранное'],['profile','Профиль и оповещения']].map(function(t){return '<a class="chip" href="#'+t[0]+'"'+(t[0]===tab?' aria-current="page"':'')+'>'+t[1]+'</a>'}).join('');
+  return '<section class="section" style="padding-top:36px"><div class="wrap"><div class="kicker">Личный кабинет</div><h1 class="h2" style="margin-bottom:8px">Привет, '+esc(nm)+'</h1>'+(u?'':'<p class="note" style="margin-bottom:4px"><button class="linkbtn" data-act="user">Войди</button>, чтобы имя и телефон подставлялись при записи.</p>')+'<div class="chips">'+tabs+'</div>'+inner+'</div></section>';
+}
+function bkHTML(b,past){
+  var off=b.status!=='ok';
+  return '<article class="panel bk" data-b="'+b.id+'"><div><span class="tag'+(off?' off':'')+'">'+(off?'Отменена':past?'Прошла':'Подтверждена')+'</span>'+(b.hot?' <span class="tag hotag">'+FIRE+' Горящее</span>':'')+'<h3>'+esc(b.vName)+'</h3><p><b>'+esc(dayLabel(b.date))+' · '+b.time+'</b> · мастер '+esc(b.master)+'</p><p>'+esc(b.names.join(', '))+' · '+b.dur+' мин</p><p>Номер записи: <b>'+esc(b.id)+'</b> · '+rub(b.price)+(b.win?' ('+(b.hot?'горящее окно ':'окно ')+'−'+b.disc+'%)':'')+(b.promoOff?' · промокод '+esc(b.promo)+' −'+rub(b.promoOff):'')+'</p></div>'+
+  (!off&&!past?'<div class="acts" data-g="main"><button class="btn ghost sm" data-act="resched" data-id="'+b.id+'">Перенести</button><button class="btn ghost sm" data-act="cancelask" data-id="'+b.id+'">Отменить</button>'+calBtns(b)+'</div><div class="acts" data-g="ask" hidden><span class="note"><b>Отменить запись?</b></span><button class="btn sm" data-act="cancelyes" data-id="'+b.id+'">Да, отменить</button><button class="btn ghost sm" data-act="cancelno" data-id="'+b.id+'">Оставить</button></div>':'<div class="acts"><button class="btn ghost sm" data-act="rebook" data-id="'+b.id+'">Повторить</button>'+(off?'':'<a class="btn ghost sm" href="#v-'+b.venueId+'" data-scroll="reviews">Оставить отзыв</a>')+'</div>')+'</article>';
+}
+function lvlOf(sp){return sp>=3000?['Золото',0,0]:sp>=1000?['Серебро',3000,1000]:['Базовый',1000,0]}
+function renderBookings(){
+  var up=S.bookings.filter(upcoming).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+  var old=S.bookings.filter(function(b){return !upcoming(b)}).reverse();
+  var okb=S.bookings.filter(function(b){return b.status==='ok'});
+  var spent=okb.reduce(function(s,b){return s+b.price},0);
+  var saved=okb.reduce(function(s,b){return s+(b.base?b.base-b.price:0)},0);
+  var L=lvlOf(spent),pct=L[1]?Math.round((spent-L[2])/(L[1]-L[2])*100):100;
+  var nx=up[0],nextHTML;
+  if(nx){var m=Math.round((new Date(nx.date+'T'+nx.time+':00')-new Date())/60000);var cd=umTxt(m)||('через '+Math.round(m/1440)+' дн.');
+    nextHTML='<div class="nextc"><div class="kicker">Ближайшая запись</div><h2>'+esc(nx.vName)+'</h2><p><b>'+esc(dayLabel(nx.date))+', '+nx.time+'</b></p><p>'+esc(nx.names.join(', '))+'</p><p>'+esc(nx.addr||'')+'</p><span class="cd">'+esc(cd)+'</span></div>';
+  }else nextHTML='';
+  var bonus='<div class="bonus"><div class="kicker">Бонусы · демо</div><div class="pts">'+Math.floor(spent/100)+'<small> баллов</small></div><p>Уровень: <b>'+L[0]+'</b>'+(L[1]?' · до следующего '+rub(L[1]-spent):'')+'</p><div class="meter"><i style="width:'+Math.max(2,pct)+'%"></i></div>'+(saved>0?'<p>Сэкономлено на окнах: <b>'+rub(saved)+'</b></p>':'')+'<p class="note">1 балл за каждые 100 ₽. Это демонстрация, списывать баллы пока нельзя.</p></div>';
+  var list='<h2 class="sh">Предстоящие</h2>'+(up.length?up.map(function(b){return bkHTML(b,false)}).join(''):'<div class="empty" style="grid-column:auto"><h3>Записей пока нет</h3><p>Поймай первое окно со скидкой, и оно появится здесь.</p><a class="btn" href="#hot">Смотреть горящие</a></div>')+(old.length?'<h2 class="sh">История</h2>'+old.map(function(b){return bkHTML(b,b.status==='ok')}).join(''):'');
+  app.innerHTML=cabShell('bookings','<div class="cab-grid"><div>'+list+'</div><div class="cab-side">'+nextHTML+bonus+inviteHTML()+achHTML()+'</div></div>');
+}
+function renderFavorites(){
+  var l=VENUES.filter(function(v){return S.favs.indexOf(v.id)>-1});
+  app.innerHTML=cabShell('favorites','<div class="cards">'+(l.length?l.map(function(v){return vcard(v,nextSlot(v,DEF))}).join(''):'<div class="empty"><h3>Здесь пока пусто</h3><p>Нажми на сердечко у места, чтобы вернуться к нему позже.</p><a class="btn" href="#catalog">Открыть каталог</a></div>')+'</div>');
+}
+function renderProfile(){
+  var u=S.user||{name:'',phone:''},p=S.prefs;
+  var cats=Object.keys(CATS).map(function(k){return '<label class="chk"><input type="checkbox" data-pc="'+k+'"'+(p.cats.indexOf(k)>-1?' checked':'')+'> '+CATS[k].n+'</label>'}).join('');
+  var tods=[['any','Любое время'],['morning','Утро, до 12:00'],['day','День, 12:00–17:00'],['eve','Вечер, после 17:00']].map(function(x){return '<option value="'+x[0]+'"'+(x[0]===p.tod?' selected':'')+'>'+x[1]+'</option>'}).join('');
+  var now=prefHot().length;
+  var inner='<div class="cab-grid"><div class="cab-side">'+
+  '<form class="panel" data-form="prefs"><h2>'+FIRE+' Горящие окна для меня</h2><p class="note">Выбери направления и время, и на главной появится вкладка «Для меня». В демоверсии уведомления показываются только на сайте.</p><div class="pf-cats">'+cats+'</div><label class="lab" for="pf-tod">Удобное время</label><select id="pf-tod">'+tods+'</select><p class="note" style="margin:12px 0">'+(hasPrefs()?'Сейчас по твоим настройкам горит: <b>'+now+'</b>':'Настройки не выбраны, показываем все горящие окна.')+'</p><button class="btn">Сохранить</button></form>'+
+  '<form class="panel" data-form="profile"><h2>Профиль</h2><label class="lab" for="pf-n">Имя</label><input type="text" id="pf-n" value="'+esc(u.name)+'" placeholder="Как к тебе обращаться"><label class="lab" for="pf-p" style="display:block;margin-top:12px">Телефон</label><input type="tel" id="pf-p" value="'+esc(u.phone)+'" placeholder="+7 900 000-00-00"><p class="err" id="pf-e" role="alert" hidden style="color:var(--warn);font-size:13px;font-weight:700;margin-top:10px"></p><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn">Сохранить</button>'+(S.user?'<button type="button" class="btn ghost" data-act="logout">Выйти</button>':'')+'</div></form></div>'+
+  '<div class="cab-side"><div class="panel"><h2>Ты мастер?</h2><p class="note" style="margin-bottom:12px">У мастеров отдельный сайт: расписание, окна, горящие предложения и клиенты.</p><a class="btn" href="'+MASTER_URL+'" target="_blank" rel="noopener">Открыть кабинет мастера ↗</a></div></div></div>';
+  app.innerHTML=cabShell('profile',inner);
+}
+function renderMasters(){
+  app.innerHTML='<section class="section" style="padding-top:40px"><div class="wrap"><div class="kicker">Для мастеров и студий</div><h1 class="h2">У мастеров свой кабинет</h1><div class="steps"><div class="step"><div class="num">01</div><h3>Расписание</h3><p>Сегодня и неделя на одном экране. Свободное время выставляется окном в одно нажатие.</p></div><div class="step"><div class="num">02</div><h3>Горящие окна</h3><p>Окна, которые скоро начнутся, получают огонь и дополнительную скидку. Можно включить правило один раз.</p></div><div class="step"><div class="num">03</div><h3>Записи и клиенты</h3><p>Заявки, подтверждение, база клиентов с заметками и приглашение на свободное окно.</p></div></div><div class="masterbox" style="margin-top:24px"><div><h2>Кабинет мастера</h2><p>Отдельный сайт со своим интерфейсом для работы с расписанием.</p></div><a class="btn" href="'+MASTER_URL+'" target="_blank" rel="noopener">Открыть кабинет ↗</a></div></div></section>';
+}
+
+/* ---------- новые возможности ---------- */
+/* тема */
+function applyTheme(){
+  var r=document.documentElement;
+  if(S.theme==='dark'||S.theme==='light')r.setAttribute('data-theme',S.theme);else r.removeAttribute('data-theme');
+  var b=$('#thm');if(b){var d=isDark();b.textContent=d?'Тема: тёмная':'Тема: светлая';b.setAttribute('aria-label','Переключить тему')}
+}
+function isDark(){
+  if(S.theme)return S.theme==='dark';
+  try{return window.matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}
+}
+/* календарь */
+function dtStr(date,time,add){var d=new Date(date+'T'+time+':00');d.setMinutes(d.getMinutes()+(add||0));return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00'}
+function gcalUrl(b){return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Запись: '+b.vName)+'&dates='+dtStr(b.date,b.time,0)+'/'+dtStr(b.date,b.time,b.dur)+'&details='+encodeURIComponent(b.names.join(', ')+'. Номер записи '+b.id)+'&location='+encodeURIComponent(b.addr||'')}
+function icsOf(b){
+  var e=function(s){return String(s).replace(/[\\,;]/g,'\\$&').replace(/\n/g,'\\n')};
+  var now=new Date();
+  var stamp=now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'+pad(now.getUTCHours())+pad(now.getUTCMinutes())+'00Z';
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Lovi Okno//RU','BEGIN:VEVENT','UID:'+b.id+'@lovi-okno','DTSTAMP:'+stamp,'DTSTART:'+dtStr(b.date,b.time,0),'DTEND:'+dtStr(b.date,b.time,b.dur),'SUMMARY:'+e('Запись: '+b.vName),'DESCRIPTION:'+e(b.names.join(', ')+'. Номер записи '+b.id),'LOCATION:'+e(b.addr||''),'BEGIN:VALARM','TRIGGER:-PT60M','ACTION:DISPLAY','DESCRIPTION:Скоро запись','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+function calBtns(b){return '<a class="btn ghost sm" href="'+esc(gcalUrl(b))+'" target="_blank" rel="noopener">В Google Календарь</a>'}
+/* напоминание о ближайшей записи */
+function remindHTML(){
+  var up=S.bookings.filter(upcoming).sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1})[0];
+  if(!up)return '';
+  var m=Math.round((new Date(up.date+'T'+up.time+':00')-new Date())/60000);
+  if(m>1440)return '';
+  return '<div class="wrap rm-in"><span class="rm-t">⏰ Скоро запись: <b>'+esc(up.vName)+'</b> · '+esc(dayLabel(up.date))+', '+up.time+'</span><span class="lt">'+esc(umTxt(m)||'сегодня')+'</span><a href="#bookings">Подробнее →</a></div>';
+}
+/* охота на окна */
+function descParts(f){
+  var p=[];
+  if(f.cat&&f.cat!=='all')p.push(CATS[f.cat].n);
+  if(f.q)p.push('«'+f.q+'»');
+  if(f.district&&f.district!=='all')p.push(f.district);
+  if(f.date!=='any')p.push(['Сегодня','Завтра','Послезавтра'][+f.date]);
+  if(f.tod!=='any')p.push({morning:'Утро',day:'День',eve:'Вечер'}[f.tod]);
+  if(f.hot)p.push('Горящие');
+  if(f.soon)p.push('Ближайшие 3 часа');
+  if(f.win&&!f.hot)p.push('Со скидкой');
+  if(f.price<10000)p.push('до '+rub(f.price));
+  if(f.rating)p.push('рейтинг от '+String(f.rating).replace('.',','));
+  return p;
+}
+function watchKey(f){var o=Object.assign({},DEF,f);o.sort='rec';return JSON.stringify(o)}
+function addWatch(f){
+  var key=watchKey(f);
+  if(S.watches.some(function(w){return watchKey(w.f)===key})){toast('Этот поиск уже отслеживается');return}
+  if(S.watches.length>=10){toast('Можно следить максимум за 10 поисками');return}
+  var o=Object.assign({},DEF,f);o.sort='rec';
+  var parts=descParts(o);
+  S.watches.push({id:'w'+Date.now(),f:o,label:parts.length?parts.join(' · '):'Все окна'});
+  save();hdr();toast('Следим за поиском. Колокольчик покажет, что нашлось');
+}
+function watchRun(w){var old=F;F=Object.assign({},DEF,w.f);var l=filtered();F=old;return l}
+function renderWatch(){
+  var rows=S.watches.map(function(w,i){
+    var l=watchRun(w),first=l[0],sl=first&&(first.sl||nextSlot(first.v,DEF));
+    return '<div class="wt"><div><b>'+esc(w.label)+'</b><div class="tags">'+descParts(w.f).map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div><p class="note" style="margin-top:8px">'+(first?'Ближайшее: '+esc(first.v.name)+(sl?', '+esc(slotLabel(sl)):''):'Пока подходящих окон нет. Проверим снова при следующем заходе.')+'</p></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span class="cnt" title="Подходящих мест">'+l.length+'</span><button class="btn sm" data-act="watchgo" data-i="'+i+'">Смотреть</button><button class="btn ghost sm" data-act="watchdel" data-i="'+i+'">Удалить</button></div></div>';
+  }).join('');
+  app.innerHTML='<section class="section" style="padding-top:40px"><div class="wrap"><div class="kicker">🔔 Не пропусти</div><h1 class="h2">Охота на окна</h1><p class="note" style="max-width:640px;margin-bottom:18px">Сохрани поиск, и мы покажем, сколько мест подходит прямо сейчас. Колокольчик в шапке подсвечивается, когда что-то нашлось. В демоверсии проверка идёт при открытии сайта, пуш-уведомления будут вместе с сервером.</p>'+
+  '<div class="panel">'+(rows||'<div class="empty" style="grid-column:auto"><h3>Пока ничего не отслеживаешь</h3><p>Открой каталог, настрой фильтры и нажми «Следить за этим поиском». Или используй подбор окна на главной.</p><a class="btn" href="#catalog">Открыть каталог</a></div>')+'</div></div></section>';
+}
+/* подбор окна */
+var WZ={cat:'nails',date:'any',tod:'any',bud:10000};
+function wzList(){
+  var out=[];
+  VENUES.forEach(function(v){
+    if(WZ.cat!=='all'&&v.cat!==WZ.cat)return;
+    windowsOf(v,8).forEach(function(w){
+      if(WZ.date!=='any'&&offOf(w.date)!==+WZ.date)return;
+      if(!todOk(w.t,WZ.tod))return;
+      if(w.price>WZ.bud)return;
+      out.push(w);
+    });
+  });
+  out.sort(function(a,b){return a.price-b.price||a.um-b.um});
+  return out;
+}
+function optRow(k,opts,cur){return '<div class="qz-opts" role="group">'+opts.map(function(o){return '<button class="chip" data-act="wz" data-k="'+k+'" data-v="'+o[0]+'" aria-pressed="'+(String(cur)===String(o[0]))+'">'+o[1]+'</button>'}).join('')+'</div>'}
+function wzInner(){
+  var l=wzList(),top=l.slice(0,3);
+  return '<div class="lab">1. Что делаем</div>'+optRow('cat',Object.keys(CATS).map(function(k){return [k,CATS[k].e+' '+CATS[k].n]}),WZ.cat)+
+  '<div class="lab" style="margin-top:12px">2. Когда</div>'+optRow('date',[['any','Любой день'],['0','Сегодня'],['1','Завтра']],WZ.date)+optRow('tod',[['any','Любое время'],['morning','Утро'],['day','День'],['eve','Вечер']],WZ.tod)+
+  '<div class="lab" style="margin-top:12px">3. Бюджет</div>'+optRow('bud',[['10000','Любой'],['1500','до 1 500 ₽'],['3000','до 3 000 ₽'],['5000','до 5 000 ₽']],WZ.bud)+
+  '<div class="lab" style="margin-top:16px" aria-live="polite">Подходящих окон: <b>'+l.length+'</b></div>'+
+  (top.length?'<div class="cards" style="margin-top:10px">'+top.map(wcard).join('')+'</div>':'<p class="note" style="margin:8px 0">Под такие условия окон нет. Попробуй другой день или бюджет, либо включи слежение.</p>')+
+  '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="wzwatch">🔔 Сообщить, когда появится</button><button class="btn" data-act="wzall">Все варианты в каталоге →</button></div>';
+}
+function wizardHTML(){return '<section class="section" id="wizard" style="padding-top:0"><div class="wrap"><div class="kicker">Не знаешь, с чего начать?</div><h2 class="h2">Подбери окно за 3 клика</h2><div class="panel" id="wzbox">'+wzInner()+'</div></div></section>'}
+function wzFilter(){return Object.assign({},DEF,{cat:WZ.cat,date:WZ.date,tod:WZ.tod,price:WZ.bud,win:true})}
+/* промокоды и сертификаты */
+var PROMOS={'ОКНО10':{code:'ОКНО10',t:'pct',v:10,n:'Скидка 10%'},'OKNO10':{code:'ОКНО10',t:'pct',v:10,n:'Скидка 10%'},'ПЕРВАЯ':{code:'ПЕРВАЯ',t:'first',v:15,n:'Первая запись −15%'},'PERVAYA':{code:'ПЕРВАЯ',t:'first',v:15,n:'Первая запись −15%'}};
+function giftBy(code){return S.gifts.filter(function(g){return g.code===code})[0]}
+function findPromo(raw){
+  var code=(raw||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(!code)return {err:'Введи код.'};
+  var p=PROMOS[code];
+  if(p){
+    if(p.t==='first'&&S.bookings.some(function(b){return b.status==='ok'}))return {err:'Этот код только для первой записи.'};
+    return {ok:{code:p.code,t:'pct',v:p.v,n:p.n}};
+  }
+  var g=giftBy(code);
+  if(g){if(g.bal<=0)return {err:'На сертификате не осталось средств.'};return {ok:{code:g.code,t:'gift',n:'Сертификат'}}}
+  return {err:'Такого кода нет. Проверь, как он написан.'};
+}
+function promoOff(p,amount){
+  if(!p||amount<=0)return 0;
+  if(p.t==='gift'){var g=giftBy(p.code);return g?Math.min(g.bal,amount):0}
+  return Math.min(amount,Math.round(amount*p.v/100/10)*10);
+}
+function flowPrice(){
+  var f=FL,v=f.v,total=svcTotal(v,f.ids),fin=f.win?winPrice(v,total,f.hot):total;
+  var off=f.edit?Math.min(f.keepOff||0,fin):promoOff(f.promo,fin);
+  return {total:total,fin:fin,off:off,pay:fin-off};
+}
+/* подарки */
+var gift={amt:2000};
+function genCode(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='',i;for(i=0;i<8;i++)s+=a[Math.floor(Math.random()*a.length)];return 'LO-'+s.slice(0,4)+'-'+s.slice(4)}
+function gcardHTML(amt,code){return '<div class="gcard"><span class="gl">ЛОВИ ОКНО ✳</span><span class="ga">'+rub(amt)+'</span><span><span class="gc">'+esc(code||'LO-XXXX-XXXX')+'</span></span></div>'}
+function giftIntro(){return '<div class="giftbox"><div><div class="kicker">Для подруги, мамы или себя</div><h2>Подари красоту</h2><p>Сертификат вводится при записи на шаге «Запись» и покрывает любую услугу в любом месте на сайте.</p><div style="margin-top:18px"><a class="btn" href="#gifts">Выбрать сертификат ↗</a></div></div>'+gcardHTML(2000)+'</div>'}
+function renderGifts(){
+  var amts=[1000,2000,3000,5000].map(function(a){return '<button class="chip" data-act="gamt" data-a="'+a+'" aria-pressed="'+(gift.amt===a)+'">'+rub(a)+'</button>'}).join('');
+  var mine=S.gifts.length?'<h2 class="sh" style="margin-top:28px">Мои сертификаты</h2>'+S.gifts.map(function(g){return '<div class="panel wt" style="margin-bottom:8px"><div><b>'+esc(g.code)+'</b><p class="note">Кому: '+esc(g.to||'—')+' · остаток '+rub(g.bal)+' из '+rub(g.amt)+'</p></div><button class="btn ghost sm" data-act="copy" data-v="'+esc(g.code)+'">Копировать код</button></div>'}).join(''):'';
+  app.innerHTML='<section class="section" style="padding-top:40px"><div class="wrap"><div class="kicker">Подарочные сертификаты</div><h1 class="h2">Подари красоту</h1>'+
+  '<div class="giftbox"><form data-form="gift"><p>Выбери сумму и оформи сертификат. Получатель введёт код при записи.</p><div class="amts" role="group" aria-label="Сумма">'+amts+'</div>'+
+  '<div class="form"><div class="fg full"><label class="lab" for="g-to">Кому</label><input type="text" id="g-to" placeholder="Имя получателя"></div><div class="fg full"><label class="lab" for="g-m">Пожелание</label><textarea id="g-m" placeholder="Например: с днём рождения!"></textarea></div></div><p class="note" style="margin:10px 0">Демо: оплаты на сайте нет, сертификат создаётся для примера и работает только в этом браузере.</p><button class="btn">Оформить подарок ↗</button></form>'+
+  '<div id="gprev">'+gcardHTML(gift.amt)+'</div></div>'+mine+'</div></section>';
+}
+function giftDoneHTML(g){
+  return '<button class="close" data-act="close" aria-label="Закрыть">×</button><div class="kicker">ЛОВИ ОКНО ✳</div><h3 id="mt">Сертификат готов</h3><p class="sub">Передай код получателю. Он вводится в поле «Промокод или сертификат» при записи.</p>'+gcardHTML(g.amt,g.code)+'<div class="fnav"><button class="btn grow" data-act="copy" data-v="'+esc(g.code)+'">Копировать код</button><button class="btn ghost" data-act="close">Закрыть</button></div>';
+}
+/* приглашение и достижения */
+var INVITE='Лови Окно: свободные окна к мастерам со скидкой. Код ПЕРВАЯ даёт −15% на первую запись.';
+function inviteHTML(){return '<div class="panel"><h2>Позови подругу</h2><p class="note" style="margin-bottom:12px">Поделись кодом <b>ПЕРВАЯ</b>: на первую запись у подруги будет −15%.</p><button class="btn" data-act="copy" data-v="'+esc(INVITE+' '+location.href.split('#')[0])+'" data-m="Приглашение скопировано">Скопировать приглашение</button></div>'}
+function achHTML(){
+  var ok=S.bookings.filter(function(b){return b.status==='ok'});
+  var saved=ok.reduce(function(s,b){return s+(b.base?b.base-b.price:0)},0);
+  var A=[['🌸','Первая запись',ok.length>=1,'Одна запись в кабинете'],['🔥','Охотница за огнём',ok.some(function(b){return b.hot}),'Поймай горящее окно'],['💸','Умная экономия',saved>=500,'Сэкономь от 500 ₽'],['⭐','Постоянная',ok.length>=3,'Три записи'],['🎁','Дарю красоту',S.gifts.length>0,'Оформи подарок'],['🔔','Следопыт',S.watches.length>0,'Включи слежение за окном']];
+  var n=A.filter(function(a){return a[2]}).length;
+  return '<div class="panel"><h2>Достижения · '+n+'/'+A.length+'</h2><div class="ach">'+A.map(function(a){return '<div class="'+(a[2]?'on':'')+'"><b>'+a[0]+' '+a[1]+'</b>'+a[3]+'</div>'}).join('')+'</div></div>';
+}
+/* недавние и FAQ */
+function recentHTML(){
+  var l=S.recent.map(byId).filter(Boolean).slice(0,3);
+  if(!l.length)return '';
+  return '<section class="section" style="padding-top:0"><div class="wrap"><div class="kicker">Вернись к понравившемуся</div><h2 class="h2">Недавно смотрели</h2><div class="cards">'+l.map(function(v){return vcard(v,nextSlot(v,DEF))}).join('')+'</div></div></section>';
+}
+function faqHTML(){
+  var Q=[['Как работает скидка на окно?','Окно — свободное время мастера, которое он отдаёт дешевле. Чем ближе начало, тем выше скидка: у горящих окон она больше ещё на 10 процентных пунктов.'],['Нужно ли платить онлайн?','Нет, оплата на месте. В демоверсии онлайн-оплаты нет.'],['Как перенести или отменить запись?','Открой «Кабинет → Мои записи» и нажми «Перенести» или «Отменить». Время освободится для других.'],['Что такое «Охота на окна»?','Ты сохраняешь поиск, и колокольчик в шапке показывает, сколько мест подходит сейчас. Сейчас проверка идёт при открытии сайта.'],['Как использовать сертификат или промокод?','На последнем шаге записи есть поле «Промокод или сертификат». Скидка сразу видна в итоговой сумме.'],['Где хранятся мои данные?','Только в этом браузере. Это демоверсия без сервера, поэтому на другом устройстве записей не будет.']];
+  return '<section class="section faq" id="faq" style="padding-top:0"><div class="wrap"><div class="kicker">Коротко о главном</div><h2 class="h2">Частые вопросы</h2>'+Q.map(function(q){return '<details><summary>'+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>'}).join('')+'</div></section>';
+}
+
+/* ---------- роутер ---------- */
+var pendingScroll=null;
+function route(keep){
+  var hash=location.hash.slice(1)||'home';
+  var y=window.scrollY;
+  if(hash.indexOf('v-')===0)renderVenue(hash.slice(2));
+  else if(hash==='catalog')renderCatalog();
+  else if(hash==='bookings')renderBookings();
+  else if(hash==='favorites')renderFavorites();
+  else if(hash==='masters')renderMasters();
+  else if(hash==='profile')renderProfile();
+  else if(hash==='watch')renderWatch();
+  else if(hash==='gifts')renderGifts();
+  else if(hash==='hot'){renderHome();pendingScroll='hot'}
+  else renderHome();
+  var cur=hash.indexOf('v-')===0?'catalog':hash;
+  var bn={home:'home',hot:'hot',catalog:'catalog',bookings:'bookings',profile:'bookings',favorites:'favorites'}[cur]||'';
+  $$('#bnav a').forEach(function(a){if(a.dataset.r===bn)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  document.body.classList.toggle('nobnav',hash.indexOf('v-')===0);
+  $$('header nav a').forEach(function(a){var t=a.getAttribute('href').slice(1);if(t===cur&&!a.dataset.scroll)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  hdr();
+  if(keep===true)window.scrollTo(0,y);
+  else if(pendingScroll&&$('#'+pendingScroll)){$('#'+pendingScroll).scrollIntoView({behavior:'smooth'})}
+  else window.scrollTo(0,0);
+  pendingScroll=null;
+}
+function hdr(){
+  var f=$('#b-fav'),b=$('#b-bk'),n=S.bookings.filter(upcoming).length;
+  f.hidden=!S.favs.length;f.textContent=S.favs.length;
+  b.hidden=!n;b.textContent=n;
+  $('#b-user').textContent=S.user?S.user.name.split(' ')[0]:'Войти';
+  var wb=$('#b-watch'),wn=S.watches.length,hit=0;
+  wb.hidden=!wn;
+  if(wn){S.watches.forEach(function(w){if(watchRun(w).length)hit++})}
+  var bw=$('#b-w');bw.hidden=!hit;bw.textContent=hit;
+  var rm=$('#remind'),rh=remindHTML();
+  rm.innerHTML=rh;rm.hidden=!rh;
+  document.documentElement.style.setProperty('--rm',(rh?rm.offsetHeight:0)+'px');
+  applyTheme();
+}
+window.addEventListener('hashchange',function(){closeModal();route()});
+
+/* ---------- модальные окна ---------- */
+var FL=null,lastFocus=null;
+function openModal(html,narrow){
+  lastFocus=document.activeElement;
+  $('#mroot').innerHTML='<div class="mbg" id="mbg"><div class="modal'+(narrow?' narrow':'')+'" role="dialog" aria-modal="true" aria-labelledby="mt">'+html+'</div></div>';
+  document.body.style.overflow='hidden';
+  var t=$('#mt');if(t){t.tabIndex=-1;t.focus()}
+}
+function closeModal(){
+  if(!$('#mbg'))return;
+  $('#mroot').innerHTML='';document.body.style.overflow='';FL=null;ignoreId=null;
+  if(lastFocus&&document.contains(lastFocus))lastFocus.focus();
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+function userModal(){
+  var u=S.user;
+  if(u){openModal('<button class="close" data-act="close" aria-label="Закрыть">×</button><div class="kicker">ЛОВИ ОКНО ✳</div><h3 id="mt">Привет, '+esc(u.name.split(' ')[0])+'</h3><p class="sub">Телефон: '+esc(u.phone)+'. Данные хранятся только в этом браузере.</p><div class="fnav"><a class="btn grow" href="#bookings" data-act="close">Мои записи</a><button class="btn ghost" data-act="logout">Выйти</button></div>',true)}
+  else openModal('<button class="close" data-act="close" aria-label="Закрыть">×</button><div class="kicker">ЛОВИ ОКНО ✳</div><h3 id="mt">Вход</h3><p class="sub">Укажи имя и телефон, мы подставим их при записи. В демоверсии данные остаются в браузере.</p><form data-form="login" class="form"><div class="fg full"><label class="lab" for="u-n">Имя</label><input type="text" id="u-n" required placeholder="Например, Аня"></div><div class="fg full"><label class="lab" for="u-p">Телефон</label><input type="tel" id="u-p" required placeholder="+7 900 000-00-00"></div><p class="err full" id="u-e" role="alert" hidden></p><button class="btn full">Войти ↗</button></form>',true);
+}
+/* запись */
+function openFlow(v,o){
+  o=o||{};
+  var u=S.user||{};
+  FL={v:v,ids:(o.ids||[]).slice(),master:o.master||'any',date:o.date||null,time:o.time||null,win:!!o.win,hot:!!o.hot,step:o.step||1,edit:o.edit||null,done:null,name:u.name||'',phone:u.phone||'',note:'',promo:null,keepOff:o.keepOff||0};
+  ignoreId=FL.edit;
+  if(v.services.length===1&&!FL.ids.length)FL.ids=[v.services[0].id];
+  if(!FL.date){FL.date=firstDate()}
+  openModal(flowHTML());
+}
+function firstDate(){
+  var f=FL;
+  for(var o=0;o<14;o++){if(slots(f.v,isoAt(o),f.master,Math.max(svcDur(f.v,f.ids),30)).length)return isoAt(o)}
+  return isoAt(0);
+}
+function renderFlow(){var m=$('.modal');m.innerHTML=flowHTML();var t=$('#mt');t.tabIndex=-1;t.focus()}
+function flowHTML(){
+  var f=FL,v=f.v;
+  if(f.done)return doneHTML();
+  var st=['Услуги','Мастер','Время','Запись'];
+  return '<button class="close" data-act="close" aria-label="Закрыть">×</button><div class="kicker">'+esc(v.name)+'</div><h3 id="mt">'+(f.edit?'Перенос записи':'Выбери своё окно')+'</h3>'+
+  '<ol class="stp">'+st.map(function(s,i){return '<li class="'+(i+1===f.step?'on':i+1<f.step?'ok':'')+'"'+(i+1===f.step?' aria-current="step"':'')+'>'+s+'</li>'}).join('')+'</ol>'+
+  '<div class="fgrid"><div id="stepbody">'+stepHTML()+'</div><aside class="sum" id="sum" aria-label="Ваша запись">'+sumHTML()+'</aside></div>'+
+  '<div class="fnav"><button class="btn ghost" data-act="back"'+(f.step===1||(f.edit&&f.step===3)?' hidden':'')+'>← Назад</button><span class="grow"></span><button class="btn" id="next" data-act="next"'+(nextDisabled()?' disabled':'')+'>'+(f.step===4?'Подтвердить запись ↗':'Дальше →')+'</button></div>';
+}
+function nextDisabled(){var f=FL;return (f.step===1&&!f.ids.length)||(f.step===3&&!f.time)}
+function stepHTML(){
+  var f=FL,v=f.v;
+  if(f.step===1)return v.services.map(function(s){return '<label class="srow"><input type="checkbox" id="svc-'+s.id+'" data-svc="'+s.id+'"'+(f.ids.indexOf(s.id)>-1?' checked':'')+'><span class="sn">'+esc(s.name)+'<small>'+s.dur+' мин</small></span><b>'+rub(s.price)+'</b></label>'}).join('');
+  if(f.step===2){
+    var any='<label class="srow"><input type="radio" name="master" value="any"'+(f.master==='any'?' checked':'')+'><span class="av" aria-hidden="true">✳</span><span class="sn">Любой мастер<small>Покажем ближайшее свободное время</small></span></label>';
+    return any+v.masters.map(function(m){return '<label class="srow"><input type="radio" name="master" value="'+m.id+'"'+(f.master===m.id?' checked':'')+'><span class="av" aria-hidden="true">'+esc(m.name[0])+'</span><span class="sn">'+esc(m.name)+'<small>'+ROLE[v.cat]+'</small></span></label>'}).join('');
+  }
+  if(f.step===3){
+    var dur=Math.max(svcDur(v,f.ids),30),days='';
+    for(var o=0;o<14;o++){var d=isoAt(o),l=slots(v,d,f.master,dur);var dt=dayAt(o);
+      days+='<button class="day'+(l.some(function(s){return s.win})?' hasw':'')+'" data-act="pickdate" data-d="'+d+'" aria-pressed="'+(d===f.date)+'"'+(l.length?'':' disabled')+'>'+WD.format(dt)+'<b>'+dt.getDate()+'</b></button>';}
+    var sl=slots(v,f.date,f.master,dur),out='';
+    [['Утро',0,720],['День',720,1020],['Вечер',1020,1441]].forEach(function(g){
+      var l=sl.filter(function(s){var m=minOf(s.t);return m>=g[1]&&m<g[2]});
+      if(l.length)out+='<div class="tod">'+g[0]+'</div><div class="slots">'+l.map(function(s){return '<button class="slot'+(s.hot?' hotslot':s.win?' win':'')+'" data-act="pickslot" data-t="'+s.t+'" data-w="'+(s.win?1:0)+'" data-h="'+(s.hot?1:0)+'" aria-pressed="'+(s.t===f.time)+'">'+s.t+(s.win?'<small>'+(s.hot?FIRE+' ':'')+'−'+discOf(v,s.hot)+'%</small>':'')+'</button>'}).join('')+'</div>';
+    });
+    return '<div class="lab" style="margin-bottom:6px">'+esc(dayLabel(f.date))+'</div><div class="days" role="group" aria-label="День">'+days+'</div>'+(out||'<p class="note">На этот день свободного времени нет. Выбери другой.</p>')+'<p class="note" style="margin-top:12px">Зелёные слоты — окна со скидкой '+v.disc+'%. Слоты с огнём горят: скидка больше, время ближе.</p>';
+  }
+  return '<div class="form"><div class="fg"><label class="lab" for="fname">Имя</label><input type="text" id="fname" value="'+esc(f.name)+'" placeholder="Как к тебе обращаться"></div><div class="fg"><label class="lab" for="fphone">Телефон</label><input type="tel" id="fphone" value="'+esc(f.phone)+'" placeholder="+7 900 000-00-00"></div><div class="fg full"><label class="lab" for="fnote">Комментарий мастеру</label><textarea id="fnote" placeholder="Пожелания по услуге, если есть">'+esc(f.note)+'</textarea></div>'+(f.edit?'':'<div class="fg full"><label class="lab" for="fpromo">Промокод или сертификат</label><div class="promo"><input type="text" id="fpromo" placeholder="Например, ОКНО10" autocomplete="off" value="'+esc(f.promo?f.promo.code:'')+'"><button type="button" class="btn ghost" data-act="promo">Применить</button></div><p class="pm'+(f.promo?' ok':'')+'" id="pm" aria-live="polite">'+(f.promo?'Применено: '+esc(f.promo.n):'')+'</p></div>')+'<p class="err full" id="ferr" role="alert" hidden></p><p class="note full">Оплата на месте. Запись можно перенести или отменить в разделе «Мои записи».</p></div>';
+}
+function sumHTML(){
+  var f=FL,v=f.v;
+  if(!f.ids.length)return '<b>Ваша запись</b><small>Выбери хотя бы одну услугу.</small>';
+  var P=flowPrice(),total=P.total,fin=P.fin;
+  var mn=f.master==='any'?'Любой мастер':v.masters.filter(function(m){return m.id===f.master})[0].name;
+  return '<b>Ваша запись</b>'+f.ids.map(function(id){var s=v.services.filter(function(x){return x.id===id})[0];return '<div class="l"><span>'+esc(s.name)+'</span><span>'+rub(s.price)+'</span></div>'}).join('')+
+  '<small>'+svcDur(v,f.ids)+' мин · '+esc(mn)+'</small>'+(f.time?'<div class="l"><span><b>'+esc(dayLabel(f.date))+'</b></span><b>'+f.time+'</b></div>':'')+
+  (f.win?'<div class="l"><span>'+(f.hot?FIRE+' Горящее окно':'Окно')+' −'+discOf(v,f.hot)+'%</span><span>−'+rub(total-fin)+'</span></div>':'')+(P.off?'<div class="l"><span>'+(f.edit?'Промокод сохранён':f.promo.t==='gift'?'Сертификат':'Промокод '+esc(f.promo.code))+'</span><span>−'+rub(P.off)+'</span></div>':'')+'<div class="l tot"><span>Итого</span><span>'+rub(P.pay)+'</span></div>';
+}
+function refreshFlow(){
+  var f=FL;
+  if(f.time){var l=slots(f.v,f.date,f.master,Math.max(svcDur(f.v,f.ids),30));if(!l.some(function(s){return s.t===f.time})){f.time=null;f.win=false;f.hot=false}}
+  $('#sum').innerHTML=sumHTML();var n=$('#next');if(n)n.disabled=nextDisabled();
+}
+function doneHTML(){
+  var b=FL.done;
+  return '<button class="close" data-act="close" aria-label="Закрыть">×</button><div class="kicker">'+esc(b.vName)+'</div><h3 id="mt">'+(FL.edit?'Запись перенесена':'Окно поймано!')+'</h3><p class="sub">Номер записи <b>'+esc(b.id)+'</b>. Мы сохранили её в разделе «Мои записи».</p><div class="sum"><div class="l"><span>Когда</span><b>'+esc(dayLabel(b.date))+', '+b.time+'</b></div><div class="l"><span>Мастер</span><span>'+esc(b.master)+'</span></div><div class="l"><span>Услуги</span><span style="text-align:right">'+esc(b.names.join(', '))+'</span></div><div class="l"><span>Адрес</span><span>'+esc(b.addr)+'</span></div>'+(b.promoOff?'<div class="l"><span>Промокод '+esc(b.promo)+'</span><span>−'+rub(b.promoOff)+'</span></div>':'')+'<div class="l tot"><span>К оплате на месте</span><span>'+rub(b.price)+'</span></div></div><div class="fnav" style="margin-bottom:8px">'+calBtns(b)+'</div><div class="fnav"><a class="btn grow" href="#bookings" data-act="close">Мои записи</a><button class="btn ghost" data-act="close">Закрыть</button></div>';
+}
+function confirmBooking(){
+  var f=FL,v=f.v,err=$('#ferr');
+  f.name=($('#fname').value||'').trim();f.phone=($('#fphone').value||'').trim();f.note=($('#fnote').value||'').trim();
+  var digits=f.phone.replace(/\D/g,'');
+  var msg=!f.name?'Укажи имя.':digits.length<10?'Проверь телефон: нужно минимум 10 цифр.':'';
+  if(msg){err.textContent=msg;err.hidden=false;return}
+  var dur=Math.max(svcDur(v,f.ids),30),ok=slots(v,f.date,f.master,dur).filter(function(s){return s.t===f.time})[0];
+  if(!ok){f.step=3;f.time=null;renderFlow();toast('Это время только что заняли. Выбери другое.');return}
+  var ms=f.master==='any'?v.masters:v.masters.filter(function(m){return m.id===f.master});
+  var m=ms.filter(function(x){return masterFree(v,x,f.date,f.time)})[0];
+  var total=svcTotal(v,f.ids),fin=ok.win?winPrice(v,total,ok.hot):total;
+  var off=0,pcode=null,gcode=null,old=f.edit?S.bookings.filter(function(b){return b.id===f.edit})[0]:null;
+  if(old){
+    off=Math.min(old.promoOff||0,fin);pcode=old.promo||null;gcode=old.giftCode||null;
+    if(gcode&&off<(old.promoOff||0)){var g0=giftBy(gcode);if(g0)g0.bal+=(old.promoOff||0)-off}
+  }else if(f.promo){
+    off=promoOff(f.promo,fin);
+    if(off>0){pcode=f.promo.code;if(f.promo.t==='gift'){gcode=f.promo.code;giftBy(gcode).bal-=off}}
+  }
+  var rec={id:f.edit||('ЛО-'+(1000+Math.floor(Math.random()*9000))),venueId:v.id,vName:v.name,addr:v.addr,ids:f.ids.slice(),names:f.ids.map(function(id){return v.services.filter(function(x){return x.id===id})[0].name}),dur:svcDur(v,f.ids),master:m.name,masterId:m.id,date:f.date,time:f.time,win:ok.win,hot:ok.hot,disc:discOf(v,ok.hot),price:fin-off,base:total,promo:pcode,promoOff:off,giftCode:gcode,name:f.name,phone:f.phone,note:f.note,status:'ok'};
+  if(f.edit)S.bookings=S.bookings.map(function(b){return b.id===f.edit?rec:b});else S.bookings.push(rec);
+  if(!S.user)S.user={name:f.name,phone:f.phone};
+  save();f.done=rec;ignoreId=null;hdr();renderFlow();
+}
+
+/* ---------- действия ---------- */
+var acts={
+  close:function(){closeModal()},
+  user:function(){userModal()},
+  logout:function(){S.user=null;save();closeModal();hdr();toast('Вы вышли')},
+  fav:function(t){
+    var id=t.dataset.id,i=S.favs.indexOf(id);
+    if(i>-1)S.favs.splice(i,1);else S.favs.push(id);
+    save();hdr();toast(i>-1?'Убрано из избранного':'Добавлено в избранное');
+    if(location.hash==='#favorites')route(true);
+    else $$('[data-act=fav][data-id="'+id+'"]').forEach(function(b){var on=S.favs.indexOf(id)>-1;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Убрать из избранного':'В избранное');if(b.classList.contains('btn'))b.textContent=on?'♥':'♡'});
+  },
+  hcat:function(t){homeCat=t.dataset.c;$$('[data-act=hcat]').forEach(function(b){b.setAttribute('aria-pressed',b===t)});$('#hwin').innerHTML=homeWindowsHTML()},
+  gocat:function(t){F=Object.assign({},DEF,{cat:t.dataset.c});location.hash='catalog'},
+  quick:function(t){F=Object.assign({},DEF,window.__QUICK[+t.dataset.i]);location.hash='catalog'},
+  fcat:function(t){F.cat=t.dataset.c;$$('[data-act=fcat]').forEach(function(b){b.setAttribute('aria-pressed',b===t)});renderResults()},
+  freset:function(){F=Object.assign({},DEF);renderCatalog()},
+  tsvc:function(t){
+    var id=t.dataset.id,i=draft.ids.indexOf(id);
+    if(i>-1)draft.ids.splice(i,1);else draft.ids.push(id);
+    var on=i===-1;t.setAttribute('aria-pressed',on);t.textContent=on?'Выбрано ✓':'Выбрать';updateCart();
+  },
+  bookv:function(){var v=byId(draft.vid);openFlow(v,{ids:draft.ids,step:draft.ids.length?2:1})},
+  bookwin:function(t){
+    var v=byId(t.dataset.v),sv=hotSvc(v);
+    openFlow(v,{ids:[sv.id],date:t.dataset.d,time:t.dataset.t,win:true,hot:t.dataset.h==='1',step:4});
+  },
+  share:function(){
+    var u=location.href;
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Ссылка скопирована')},function(){toast('Не удалось скопировать. Адрес в строке браузера.')});
+    else toast('Не удалось скопировать. Адрес в строке браузера.');
+  },
+  star:function(t){rvStar=+t.dataset.i;$$('[data-act=star]').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.i<=rvStar)})},
+  next:function(){
+    var f=FL;if(f.step===4)return confirmBooking();
+    if(nextDisabled())return;
+    f.step++;
+    if(f.step===3&&!slots(f.v,f.date,f.master,Math.max(svcDur(f.v,f.ids),30)).length)f.date=firstDate();
+    renderFlow();
+  },
+  back:function(){FL.step--;renderFlow()},
+  pickdate:function(t){FL.date=t.dataset.d;FL.time=null;FL.win=false;FL.hot=false;$('#stepbody').innerHTML=stepHTML();refreshFlow()},
+  pickslot:function(t){FL.time=t.dataset.t;FL.win=t.dataset.w==='1';FL.hot=t.dataset.h==='1';$$('[data-act=pickslot]').forEach(function(b){b.setAttribute('aria-pressed',b===t)});refreshFlow()},
+  resched:function(t){
+    var b=S.bookings.filter(function(x){return x.id===t.dataset.id})[0],v=byId(b.venueId);
+    if(!v){toast('Это место больше недоступно');return}
+    openFlow(v,{ids:b.ids,master:b.masterId,edit:b.id,step:3,keepOff:b.promoOff||0});
+  },
+  cancelask:function(t){var c=t.closest('.bk');$('[data-g=main]',c).hidden=true;$('[data-g=ask]',c).hidden=false;$('[data-act=cancelyes]',c).focus()},
+  cancelno:function(t){var c=t.closest('.bk');$('[data-g=main]',c).hidden=false;$('[data-g=ask]',c).hidden=true;$('[data-act=cancelask]',c).focus()},
+  cancelyes:function(t){S.bookings.forEach(function(b){if(b.id===t.dataset.id){b.status='cancelled';if(b.giftCode&&b.promoOff){var g=giftBy(b.giftCode);if(g)g.bal+=b.promoOff;b.promoOff=0}}});save();hdr();route(true);toast('Запись отменена, время освободилось')},
+  hotf:function(t){homeHot=t.dataset.f;$$('[data-act=hotf]').forEach(function(b){b.setAttribute('aria-pressed',b===t)});$('#hotcards').innerHTML=hotCardsHTML()},
+  rebook:function(t){var b=S.bookings.filter(function(x){return x.id===t.dataset.id})[0],v=byId(b.venueId);if(!v){toast('Это место больше недоступно');return}openFlow(v,{ids:b.ids,master:'any',step:3})}
+};
+Object.assign(acts,{
+  theme:function(){S.theme=isDark()?'light':'dark';save();applyTheme()},
+  watchadd:function(){addWatch(F)},
+  watchgo:function(t){var w=S.watches[+t.dataset.i];if(!w)return;F=Object.assign({},DEF,w.f);location.hash='catalog'},
+  watchdel:function(t){S.watches.splice(+t.dataset.i,1);save();hdr();route(true);toast('Поиск удалён')},
+  gowz:function(){var el=$('#wizard');if(el)el.scrollIntoView({behavior:'smooth'})},
+  wz:function(t){
+    var k=t.dataset.k,v=t.dataset.v;WZ[k]=k==='bud'?+v:v;
+    $('#wzbox').innerHTML=wzInner();
+    var b=$('[data-act=wz][data-k="'+k+'"][data-v="'+v+'"]');if(b)b.focus();
+  },
+  wzall:function(){F=wzFilter();location.hash='catalog'},
+  wzwatch:function(){addWatch(wzFilter())},
+  gamt:function(t){gift.amt=+t.dataset.a;$$('[data-act=gamt]').forEach(function(b){b.setAttribute('aria-pressed',b===t)});$('#gprev').innerHTML=gcardHTML(gift.amt)},
+  copy:function(t){
+    var v=t.dataset.v,m=t.dataset.m||'Скопировано';
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(function(){toast(m)},function(){toast('Не удалось скопировать. Выдели текст вручную.')});
+    else toast('Не удалось скопировать. Выдели текст вручную.');
+  },
+  ics:function(t){
+    var b=S.bookings.filter(function(x){return x.id===t.dataset.id})[0];if(!b)return;
+    try{
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsOf(b)],{type:'text/calendar'}));a.download='lovi-okno-'+b.id+'.ics';document.body.appendChild(a);a.click();a.remove();toast('Файл календаря сохранён');
+    }catch(e){toast('Не удалось сохранить файл. Используй Google Календарь.')}
+  },
+  promo:function(){
+    var inp=$('#fpromo'),pm=$('#pm');if(!inp)return;
+    if(!inp.value.trim()){FL.promo=null;pm.className='pm';pm.textContent='';$('#sum').innerHTML=sumHTML();return}
+    var r=findPromo(inp.value);
+    if(r.err){FL.promo=null;pm.className='pm bad';pm.textContent=r.err}
+    else{FL.promo=r.ok;pm.className='pm ok';pm.textContent='Применено: '+r.ok.n}
+    $('#sum').innerHTML=sumHTML();
+  }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='fpromo'){e.preventDefault();acts.promo()}});
+document.addEventListener('click',function(e){
+  var sc=e.target.closest('[data-scroll]');
+  if(sc){
+    var id=sc.dataset.scroll;
+    if((location.hash.slice(1)||'home')==='home'){e.preventDefault();var el=$('#'+id);if(el)el.scrollIntoView({behavior:'smooth'})}
+    else pendingScroll=id;
+    return;
+  }
+  if(e.target.id==='mbg'){closeModal();return}
+  var t=e.target.closest('[data-act]');
+  if(t&&acts[t.dataset.act]){
+    if(t.tagName==='A'&&t.dataset.act==='close'){closeModal();return}
+    acts[t.dataset.act](t,e);
+  }
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.dataset.svc&&FL){var i=FL.ids.indexOf(t.dataset.svc);if(t.checked&&i===-1)FL.ids.push(t.dataset.svc);if(!t.checked&&i>-1)FL.ids.splice(i,1);refreshFlow();return}
+  if(t.name==='master'&&FL){FL.master=t.value;refreshFlow();return}
+  if(t.dataset.f){applyF(t)}
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset.f&&(t.type==='text'||t.type==='range'))applyF(t);
+});
+function applyF(t){
+  var k=t.dataset.f;
+  if(t.type==='checkbox')F[k]=t.checked;
+  else if(k==='price'||k==='rating')F[k]=+t.value;
+  else F[k]=t.value;
+  if(k==='price')$('#pv').textContent=F.price>=10000?'любая':rub(F.price);
+  renderResults();
+}
+document.addEventListener('submit',function(e){
+  var fm=e.target.closest('[data-form]');if(!fm)return;
+  e.preventDefault();
+  var n=fm.dataset.form;
+  if(n==='hsearch'){
+    F=Object.assign({},DEF,{q:$('#hq').value,district:$('#hd').value,date:$('#hdate').value,tod:$('#htod').value});
+    var q=F.q.trim().toLowerCase();
+    Object.keys(CATS).forEach(function(k){if(q&&CATS[k].n.toLowerCase()===q){F.cat=k;F.q=''}});
+    location.hash='catalog';
+  }
+  if(n==='profile'){
+    var pn=$('#pf-n').value.trim(),pp=$('#pf-p').value.trim(),pe=$('#pf-e');
+    if(!pn||pp.replace(/\D/g,'').length<10){pe.textContent='Укажи имя и телефон: нужно минимум 10 цифр.';pe.hidden=false;return}
+    S.user={name:pn,phone:pp};save();hdr();route(true);toast('Профиль сохранён');
+  }
+  if(n==='prefs'){
+    S.prefs={cats:$$('[data-pc]').filter(function(i){return i.checked}).map(function(i){return i.dataset.pc}),tod:$('#pf-tod').value};
+    if(!hasPrefs())homeHot='all';
+    save();route(true);toast('Оповещения сохранены');
+  }
+  if(n==='login'){
+    var nm=$('#u-n').value.trim(),ph=$('#u-p').value.trim(),er=$('#u-e');
+    if(ph.replace(/\D/g,'').length<10){er.textContent='Проверь телефон: нужно минимум 10 цифр.';er.hidden=false;return}
+    S.user={name:nm,phone:ph};save();closeModal();hdr();toast('Добро пожаловать, '+nm.split(' ')[0]);
+  }
+  if(n==='gift'){
+    var g={code:genCode(),amt:gift.amt,bal:gift.amt,to:$('#g-to').value.trim(),msg:$('#g-m').value.trim(),date:isoAt(0)};
+    S.gifts.push(g);save();route(true);openModal(giftDoneHTML(g),true);
+  }
+  if(n==='review'){
+    var rn=$('#rv-n').value.trim(),rt=$('#rv-t').value.trim(),re=$('#rv-e');
+    if(!rn||rt.length<10){re.textContent='Укажи имя и напиши хотя бы пару слов (от 10 символов).';re.hidden=false;return}
+    var vid=draft.vid;(S.reviews[vid]=S.reviews[vid]||[]).push({n:rn,r:rvStar,t:rt,d:'только что'});save();route(true);toast('Спасибо за отзыв');
+  }
+});
+
+hdr();route();
+setInterval(function(){hdr();var hc=$('#hotcards');if(hc&&!$('#mbg'))hc.innerHTML=hotCardsHTML()},60000);
+})();
+</script>
+
+</body></html>
